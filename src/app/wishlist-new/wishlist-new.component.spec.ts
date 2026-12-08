@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, RouterModule, convertToParamMap } from '@angular/router';
 import { ReactiveFormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { of, throwError } from 'rxjs';
@@ -14,12 +14,16 @@ describe('WishlistNewComponent', () => {
   let fixture: ComponentFixture<WishlistNewComponent>;
   let propose: ReturnType<typeof vi.fn>;
 
-  function setup(result: unknown) {
+  function setup(result: unknown, queryParams: Record<string, string> = {}) {
     propose = vi.fn().mockReturnValue(result);
     TestBed.configureTestingModule({
       imports: [MaterialModule, ReactiveFormsModule, RouterModule.forRoot([])],
       declarations: [WishlistNewComponent],
-      providers: [provideNoopAnimations(), { provide: WishlistService, useValue: { propose } }]
+      providers: [
+        provideNoopAnimations(),
+        { provide: WishlistService, useValue: { propose } },
+        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(queryParams) } } }
+      ]
     });
     fixture = TestBed.createComponent(WishlistNewComponent);
     fixture.detectChanges();
@@ -116,5 +120,11 @@ describe('WishlistNewComponent', () => {
     expect(propose).not.toHaveBeenCalled();
     expect(fixture.componentInstance.form.controls.name.hasError('required')).toBe(true);
     expect(el().textContent).toContain('Name is required');
+  });
+
+  it('pre-fills the name from ?name=', () => {
+    setup(of(null), { name: 'Figma' });
+    expect(fixture.componentInstance.form.controls.name.value).toBe('Figma');
+    expect(fixture.componentInstance.form.controls.description.value).toBe('');
   });
 });

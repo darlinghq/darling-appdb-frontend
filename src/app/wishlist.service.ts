@@ -57,6 +57,10 @@ export interface WishlistItem {
   votes: number;
   /** The entry's product link; omitted by the backend when empty. */
   productLink?: string;
+  /** The AppDB software this entry asks for, once it exists in data/software/. */
+  softwareShortName?: string;
+  /** That software's status on AppDB listings; only with softwareShortName, omitted without reports. */
+  softwareStatus?: string;
   /** Only present when the viewer is logged in. */
   myVote?: boolean;
 }

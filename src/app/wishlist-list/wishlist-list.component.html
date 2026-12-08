@@ -18,6 +18,7 @@
     <mat-label>Sort by</mat-label>
     <mat-select [value]="sort()" (selectionChange)="onSortChange($event.value)">
       <mat-option value="votes">Most votes</mat-option>
+      <mat-option value="newest">Newest</mat-option>
       <mat-option value="name">Name</mat-option>
     </mat-select>
   </mat-form-field>
@@ -52,6 +53,14 @@
           <div class="row-actions">
             @if (item.productLink) {
               <a mat-stroked-button class="row-link" [href]="item.productLink" target="_blank" rel="noopener noreferrer">Product link<mat-icon class="row-link-icon">open_in_new</mat-icon></a>
+            }
+            @if (item.softwareShortName) {
+              @if (item.softwareStatus) {
+                <app-status-badge [status]="item.softwareStatus"></app-status-badge>
+              }
+              <a mat-stroked-button class="row-appdb-link" [routerLink]="['/software', item.softwareShortName]">View in AppDB</a>
+            } @else {
+              <a mat-stroked-button class="row-appdb-link" [routerLink]="['/submit/software']" [queryParams]="{ name: item.name, productLink: item.productLink || null }">Submit to AppDB</a>
             }
             <app-star-button [slug]="item.slug" [votes]="item.votes" [myVote]="item.myVote ?? false"></app-star-button>
           </div>

@@ -100,7 +100,8 @@ mat-paginator {
   user-select: none;
 }
 
-.row-link {
+.row-link,
+.row-appdb-link {
   font-size: 0.8rem;
   line-height: 28px;
   height: 28px;

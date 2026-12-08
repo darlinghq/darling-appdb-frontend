@@ -24,7 +24,7 @@ const SEARCH_DEBOUNCE_MS = 300;
 export class WishlistListComponent implements OnInit {
   readonly pageSize = 20;
   readonly query = signal('');
-  readonly sort = signal<'votes' | 'name'>('votes');
+  readonly sort = signal<'votes' | 'name' | 'newest'>('votes');
   /** 1-based. */
   readonly page = signal(1);
   /** ?mine=1 is in the URL; only honoured (sent to the API) while logged in. */
@@ -52,7 +52,8 @@ export class WishlistListComponent implements OnInit {
       ])),
       switchMap(([params, loggedIn]) => {
         this.query.set(params.get('q') ?? '');
-        this.sort.set(params.get('sort') === 'name' ? 'name' : 'votes');
+        const rawSort = params.get('sort');
+        this.sort.set(rawSort === 'name' || rawSort === 'newest' ? rawSort : 'votes');
         this.page.set(pageFromParam(params.get('page')));
         this.mineParam.set(params.get('mine') === '1');
         this.loggedIn.set(loggedIn);
@@ -85,7 +86,7 @@ export class WishlistListComponent implements OnInit {
   }
 
   onSortChange(sort: string) {
-    this.navigate({ sort: sort === 'name' ? 'name' : null, page: null });
+    this.navigate({ sort: sort === 'name' || sort === 'newest' ? sort : null, page: null });
   }
 
   /** The filter is active: asked for in the URL and the user is logged in. */

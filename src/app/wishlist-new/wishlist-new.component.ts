@@ -1,4 +1,5 @@
 import { Component, ChangeDetectionStrategy, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { AbstractControl, FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ProposeResult, WishlistService } from '../wishlist.service';
@@ -54,7 +55,13 @@ export class WishlistNewComponent {
   readonly duplicate = signal(false);
   readonly error = signal('');
 
-  constructor(private wishlist: WishlistService) { }
+  constructor(private wishlist: WishlistService, route: ActivatedRoute) {
+    // ?name= comes from the "Propose it on the Wishlist" link on empty search results.
+    const presetName = route.snapshot.queryParamMap.get('name');
+    if (presetName) {
+      this.form.controls.name.setValue(presetName);
+    }
+  }
 
   submit() {
     this.form.markAllAsTouched();

@@ -93,6 +93,13 @@ export class SubmitWizardComponent implements OnInit {
       this.versionMode.set('existing');
       this.reportEnabled.set(true);
     } else {
+      // ?name= and ?productLink= come from "Submit to AppDB" on a wishlist entry.
+      if (!this.softwareName) {
+        const query = route.snapshot.queryParamMap;
+        this.form.patchValue({
+          software: { name: query.get('name') ?? '', productLink: query.get('productLink') ?? '' }
+        });
+      }
       this.versionMode.set((route.snapshot.data?.['versionMode'] as VersionMode | undefined) ?? 'new');
     }
     this.syncGroups();
