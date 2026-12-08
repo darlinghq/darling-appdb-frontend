@@ -1,7 +1,7 @@
-/** Which version the submission refers to: none, a new one, or an existing one. */
-export type VersionMode = 'none' | 'new' | 'existing';
+/** Which version the submission refers to: a new one or an existing one. */
+export type VersionMode = 'new' | 'existing';
 
-/** Everything the wizard has collected; sections not in use are null / 'none'. */
+/** Everything the wizard has collected; sections not in use are null. */
 export interface BundleState {
   /** Existing software (opened from its page); null when adding new software. */
   softwareName: string | null;

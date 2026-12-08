@@ -25,6 +25,8 @@ const GENERAL_ERROR_KEYS = ['submission', 'software', 'softwareName', 'version',
  *
  * Reached at /submit (new software) or from a software page (existing
  * software; `version` route param = report on that existing version).
+ * New software always comes with a new version and a report: an entry
+ * nobody has tested tells readers nothing.
  */
 @Component({
   selector: 'app-submit-wizard',
@@ -103,6 +105,7 @@ export class SubmitWizardComponent implements OnInit {
         });
       }
       this.versionMode.set((route.snapshot.data?.['versionMode'] as VersionMode | undefined) ?? 'new');
+      this.reportEnabled.set(this.reportRequired());
     }
     this.syncGroups();
   }
@@ -123,20 +126,25 @@ export class SubmitWizardComponent implements OnInit {
     return this.softwareName ? (this.existingVersionId() ?? this.lastVersion()) : null;
   }
 
+  /**
+   * True when the report cannot be switched off: new software must be
+   * reported on, and an existing version has nothing else to submit.
+   */
+  reportRequired(): boolean {
+    return this.softwareName === null || this.versionMode() === 'existing';
+  }
+
   setVersionMode(mode: VersionMode) {
     this.versionMode.set(mode);
     if (mode === 'existing') {
       this.existingVersionId.set(this.existingVersionOption());
-      this.reportEnabled.set(true); // nothing else to submit for an existing version
-    } else if (mode === 'none') {
-      this.reportEnabled.set(false); // a report needs a version
     }
+    this.reportEnabled.set(this.reportEnabled() || this.reportRequired());
     this.syncGroups();
   }
 
   setReportEnabled(on: boolean) {
-    const mode = this.versionMode();
-    this.reportEnabled.set(mode !== 'none' && (on || mode === 'existing'));
+    this.reportEnabled.set(on || this.reportRequired());
     this.syncGroups();
   }
 
@@ -159,8 +167,7 @@ export class SubmitWizardComponent implements OnInit {
 
   canSubmit(): boolean {
     // 'existing' needs a version to refer to. Otherwise something is always
-    // submitted: new software, a new version, or the report that an existing
-    // version forces.
+    // submitted: a new version, or the report that an existing version forces.
     const versionOk = this.versionMode() !== 'existing' || !!this.existingVersionId();
     return !this.submitting() && this.form.valid && versionOk;
   }

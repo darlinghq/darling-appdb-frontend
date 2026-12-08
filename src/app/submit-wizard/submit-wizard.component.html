@@ -83,18 +83,17 @@
 
         <section>
           <h3>Version</h3>
-          <mat-form-field appearance="outline">
-            <mat-label>Version</mat-label>
-            <mat-select [value]="versionMode()" (selectionChange)="setVersionMode($event.value)">
-              @if (!softwareName) {
-                <mat-option value="none">Don't add a version</mat-option>
-              }
-              <mat-option value="new">Add a new version</mat-option>
-              @if (existingVersionOption(); as existing) {
-                <mat-option value="existing">Existing version {{ existing }}</mat-option>
-              }
-            </mat-select>
-          </mat-form-field>
+          @if (softwareName) {
+            <mat-form-field appearance="outline">
+              <mat-label>Version</mat-label>
+              <mat-select [value]="versionMode()" (selectionChange)="setVersionMode($event.value)">
+                <mat-option value="new">Add a new version</mat-option>
+                @if (existingVersionOption(); as existing) {
+                  <mat-option value="existing">Existing version {{ existing }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          }
 
           @if (versionMode() === 'new') {
             <div formGroupName="version">
@@ -128,12 +127,12 @@
           <h3>Compatibility report</h3>
           <mat-checkbox
             [checked]="reportEnabled()"
-            [disabled]="versionMode() === 'none' || versionMode() === 'existing'"
+            [disabled]="reportRequired()"
             (change)="setReportEnabled($event.checked)">
             Add a compatibility report
           </mat-checkbox>
-          @if (versionMode() === 'none') {
-            <p class="hint">Choose a version to attach a report to it.</p>
+          @if (!softwareName) {
+            <p class="hint">New software needs a version and a compatibility report, so others know how well it runs.</p>
           }
 
           @if (reportEnabled()) {

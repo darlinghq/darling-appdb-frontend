@@ -40,13 +40,13 @@ describe('SubmitWizardComponent', () => {
     http.match('/api/category').forEach(r => r.flush({ productivity: { name: { en: 'Productivity' } } }));
   }
 
-  it('new software starts with software and version sections, no report, and cannot submit empty', () => {
+  it('new software starts with software, version and report sections, and cannot submit empty', () => {
     const { component } = setup();
     flushCategories();
 
     expect(component.softwareName).toBeNull();
     expect(component.versionMode()).toBe('new');
-    expect(component.reportEnabled()).toBe(false);
+    expect(component.reportEnabled()).toBe(true);
     expect(component.canSubmit()).toBe(false);
   });
 
@@ -72,25 +72,35 @@ describe('SubmitWizardComponent', () => {
     expect(component.result()).toEqual({ prUrl: 'https://github.com/x/y/pull/9', prNumber: 9 });
   });
 
-  it('can submit software alone by choosing no version', () => {
-    const { component } = setup();
+  it('new software cannot be submitted without a version and a report', () => {
+    const { fixture, component } = setup();
     flushCategories();
-    component.setVersionMode('none');
+    component.setReportEnabled(false);
+    fixture.detectChanges();
+
+    expect(component.reportRequired()).toBe(true);
+    expect(component.reportEnabled()).toBe(true);
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('mat-select[formControlName="categories"]')).not.toBeNull();
+    expect(el.textContent).not.toContain("Don't add a version");
+    const reportBox = Array.from(el.querySelectorAll('mat-checkbox')).find(c => c.textContent?.includes('compatibility report'));
+    expect(reportBox?.querySelector('input')?.disabled).toBe(true);
+
     component.form.patchValue({ software: SOFTWARE });
-
+    expect(component.canSubmit()).toBe(false);
+    component.form.patchValue({ version: VERSION });
+    expect(component.canSubmit()).toBe(false);
+    component.form.patchValue({ report: REPORT });
     expect(component.canSubmit()).toBe(true);
-    component.submit();
-
-    const req = http.expectOne('/api/submissions');
-    expect(Object.keys(req.request.body)).toEqual(['software']);
   });
 
-  it('a report is not possible without a version', () => {
-    const { component } = setup();
-    flushCategories();
-    component.setReportEnabled(true);
-    component.setVersionMode('none');
+  it('existing software may add a version without a report', () => {
+    const { component } = setup({ name: 'pearcalc' }, { versionMode: 'new' });
+    http.expectOne('/api/software/pearcalc').flush({ name: 'pearcalc', links: {}, cpu: [], free: true, categories: [], lastVersion: null });
 
+    expect(component.reportRequired()).toBe(false);
+    component.setReportEnabled(true);
+    component.setReportEnabled(false);
     expect(component.reportEnabled()).toBe(false);
   });
 
@@ -125,8 +135,7 @@ describe('SubmitWizardComponent', () => {
   it('puts the server validation errors, with their section prefixes, into serverErrors', () => {
     const { component } = setup();
     flushCategories();
-    component.setVersionMode('none');
-    component.form.patchValue({ software: SOFTWARE });
+    component.form.patchValue({ software: SOFTWARE, version: VERSION, report: REPORT });
     component.submit();
 
     http.expectOne('/api/submissions').flush(
