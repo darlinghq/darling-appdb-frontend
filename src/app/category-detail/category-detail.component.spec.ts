@@ -96,14 +96,15 @@ describe('CategoryDetailComponent', () => {
     expect(el().querySelector('img.card-screenshot')?.getAttribute('src')).toBe('/shot.png/preview');
   });
 
-  it('requests the page, search text and status from the URL', () => {
-    queryParamMap.next(convertToParamMap({ q: 'calc', status: 'gold', page: '3' }));
+  it('requests the page, search text, status and architecture from the URL', () => {
+    queryParamMap.next(convertToParamMap({ q: 'calc', status: 'gold', cpu: 'i386', page: '3' }));
     start();
     const req = contents();
     expect(req.request.params.get('from')).toBe('48');
     expect(req.request.params.get('count')).toBe('24');
     expect(req.request.params.get('q')).toBe('calc');
     expect(req.request.params.get('status')).toBe('gold');
+    expect(req.request.params.get('cpu')).toBe('i386');
     flushPage(req, []);
 
     // A new URL is a new request.
@@ -111,6 +112,7 @@ describe('CategoryDetailComponent', () => {
     const next = contents();
     expect(next.request.params.get('from')).toBe('0');
     expect(next.request.params.has('status')).toBe(false);
+    expect(next.request.params.has('cpu')).toBe(false);
     flushPage(next, []);
   });
 
@@ -149,6 +151,12 @@ describe('CategoryDetailComponent', () => {
 
     fixture.componentInstance.onStatusFilterChange('');
     expect(navigate).toHaveBeenCalledWith([], expect.objectContaining({ queryParams: { status: null, page: null } }));
+
+    fixture.componentInstance.onCpuFilterChange('arm64');
+    expect(navigate).toHaveBeenCalledWith([], expect.objectContaining({ queryParams: { cpu: 'arm64', page: null } }));
+
+    fixture.componentInstance.onCpuFilterChange('');
+    expect(navigate).toHaveBeenCalledWith([], expect.objectContaining({ queryParams: { cpu: null, page: null } }));
   });
 
   it('shows a paginator only when there is more than one page', () => {

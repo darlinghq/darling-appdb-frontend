@@ -4,14 +4,15 @@ import { ActivatedRoute, Params, Router } from '@angular/router';
 import { PageEvent } from '@angular/material/paginator';
 import { of } from 'rxjs';
 import { catchError, switchMap } from 'rxjs/operators';
-import { CategoryService, SoftwareOverview, SoftwarePage, REPORT_STATUSES, PAGE_SIZE } from '../category.service';
+import { CategoryService, SoftwareOverview, SoftwarePage, REPORT_STATUSES, CPU_ARCHITECTURES, PAGE_SIZE } from '../category.service';
 import { pageFromParam } from '../pagination';
 
 const NO_RESULTS: SoftwarePage = { items: [], total: 0 };
 
 /**
- * Software matching ?q= across all categories. The status filter and page are
- * in the URL too (?status=&page=), so the back button returns to them.
+ * Software matching ?q= across all categories. The status and architecture
+ * filters and page are in the URL too (?status=&cpu=&page=), so the back
+ * button returns to them.
  */
 @Component({
   selector: 'app-search-results',
@@ -28,6 +29,8 @@ export class SearchResultsComponent implements OnInit {
   readonly statuses = REPORT_STATUSES;
   readonly pageSize = PAGE_SIZE;
   readonly statusFilter = signal('');
+  readonly cpuArchitectures = CPU_ARCHITECTURES;
+  readonly cpuFilter = signal('');
   /** 1-based. */
   readonly page = signal(1);
 
@@ -41,11 +44,12 @@ export class SearchResultsComponent implements OnInit {
       switchMap(params => {
         this.query.set(params.get('q') ?? '');
         this.statusFilter.set(params.get('status') ?? '');
+        this.cpuFilter.set(params.get('cpu') ?? '');
         this.page.set(pageFromParam(params.get('page')));
         if (!this.query()) {
           return of(NO_RESULTS);
         }
-        return this.categoryService.search({ q: this.query(), status: this.statusFilter(), page: this.page() })
+        return this.categoryService.search({ q: this.query(), status: this.statusFilter(), cpu: this.cpuFilter(), page: this.page() })
           .pipe(catchError(() => of(NO_RESULTS)));
       }),
       takeUntilDestroyed(this.destroyRef)
@@ -57,6 +61,10 @@ export class SearchResultsComponent implements OnInit {
 
   onStatusFilterChange(status: string) {
     this.navigate({ status: status || null, page: null });
+  }
+
+  onCpuFilterChange(cpu: string) {
+    this.navigate({ cpu: cpu || null, page: null });
   }
 
   onPage(event: PageEvent) {

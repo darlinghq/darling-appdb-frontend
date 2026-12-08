@@ -4,12 +4,13 @@ import { ActivatedRoute, Params, Router } from '@angular/router';
 import { PageEvent } from '@angular/material/paginator';
 import { of } from 'rxjs';
 import { catchError, switchMap } from 'rxjs/operators';
-import { CategoryService, SoftwareOverview, REPORT_STATUSES, PAGE_SIZE } from '../category.service';
+import { CategoryService, SoftwareOverview, REPORT_STATUSES, CPU_ARCHITECTURES, PAGE_SIZE } from '../category.service';
 import { pageFromParam } from '../pagination';
 
 /**
- * One category's software. The search text, status filter and page live in
- * the URL (?q=&status=&page=), so links, reloads and the back button keep them.
+ * One category's software. The search text, status and architecture filters
+ * and page live in the URL (?q=&status=&cpu=&page=), so links, reloads and the
+ * back button keep them.
  */
 @Component({
   selector: 'app-category-detail',
@@ -28,6 +29,8 @@ export class CategoryDetailComponent implements OnInit {
   readonly statuses = REPORT_STATUSES;
   readonly pageSize = PAGE_SIZE;
   readonly statusFilter = signal('');
+  readonly cpuArchitectures = CPU_ARCHITECTURES;
+  readonly cpuFilter = signal('');
   readonly searchQuery = signal('');
   /** 1-based. */
   readonly page = signal(1);
@@ -55,10 +58,12 @@ export class CategoryDetailComponent implements OnInit {
       switchMap(params => {
         this.searchQuery.set(params.get('q') ?? '');
         this.statusFilter.set(params.get('status') ?? '');
+        this.cpuFilter.set(params.get('cpu') ?? '');
         this.page.set(pageFromParam(params.get('page')));
         return this.categoryService.getCategoryContents(this.categoryId, {
           q: this.searchQuery(),
           status: this.statusFilter(),
+          cpu: this.cpuFilter(),
           page: this.page()
         }).pipe(catchError(() => {
           this.notFound.set(true);
@@ -76,6 +81,10 @@ export class CategoryDetailComponent implements OnInit {
 
   onStatusFilterChange(status: string) {
     this.navigate({ status: status || null, page: null });
+  }
+
+  onCpuFilterChange(cpu: string) {
+    this.navigate({ cpu: cpu || null, page: null });
   }
 
   onSearch(query: string) {
