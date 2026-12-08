@@ -28,6 +28,16 @@
       }
     </mat-select>
   </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Architecture</mat-label>
+    <mat-select [value]="cpuFilter()" (selectionChange)="onCpuFilterChange($event.value)">
+      <mat-option value="">Any</mat-option>
+      @for (a of cpuArchitectures; track a) {
+        <mat-option [value]="a">{{ a }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
 </div>
 
 @if (loadError()) {

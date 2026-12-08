@@ -71,7 +71,7 @@ export class CategoryService {
 /** Number of software cards per listing page: fills 2-, 3- and 4-column grids evenly. */
 export const PAGE_SIZE = 24;
 
-function toHttpParams(filter?: SoftwareFilter): HttpParams {
+export function toHttpParams(filter?: SoftwareFilter): HttpParams {
   const page = Math.max(1, filter?.page ?? 1);
   let params = new HttpParams()
     .set('from', (page - 1) * PAGE_SIZE)

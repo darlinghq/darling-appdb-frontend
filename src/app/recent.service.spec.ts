@@ -22,11 +22,12 @@ describe('RecentService', () => {
     httpMock.verify();
   });
 
-  it('requests /api/recent with status, q, and pagination params', async () => {
-    const resultPromise = firstValueFrom(service.getRecent({ status: 'gold', q: 'vlc', page: 2 }));
+  it('requests /api/recent with status, cpu, q, and pagination params', async () => {
+    const resultPromise = firstValueFrom(service.getRecent({ status: 'gold', cpu: 'arm64', q: 'vlc', page: 2 }));
 
     const req = httpMock.expectOne(r => r.url === '/api/recent');
     expect(req.request.params.get('status')).toBe('gold');
+    expect(req.request.params.get('cpu')).toBe('arm64');
     expect(req.request.params.get('q')).toBe('vlc');
     expect(req.request.params.get('from')).toBe(String(PAGE_SIZE));
     expect(req.request.params.get('count')).toBe(String(PAGE_SIZE));
@@ -37,5 +38,20 @@ describe('RecentService', () => {
     const page = await resultPromise;
     expect(page.total).toBe(30);
     expect(page.items[0].shortName).toBe('VLC');
+  });
+
+  it('omits empty filter params when requesting /api/recent without filters', async () => {
+    const resultPromise = firstValueFrom(service.getRecent());
+
+    const req = httpMock.expectOne(r => r.url === '/api/recent');
+    expect(req.request.params.get('from')).toBe('0');
+    expect(req.request.params.get('count')).toBe(String(PAGE_SIZE));
+    expect(req.request.params.has('status')).toBe(false);
+    expect(req.request.params.has('cpu')).toBe(false);
+    expect(req.request.params.has('q')).toBe(false);
+    req.flush([]);
+
+    const page = await resultPromise;
+    expect(page).toEqual({ items: [], total: 0 });
   });
 });

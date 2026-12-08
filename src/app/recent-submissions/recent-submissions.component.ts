@@ -4,7 +4,7 @@ import { ActivatedRoute, Params, Router } from '@angular/router';
 import { PageEvent } from '@angular/material/paginator';
 import { of } from 'rxjs';
 import { catchError, switchMap } from 'rxjs/operators';
-import { PAGE_SIZE, REPORT_STATUSES } from '../category.service';
+import { CPU_ARCHITECTURES, PAGE_SIZE, REPORT_STATUSES } from '../category.service';
 import { pageFromParam } from '../pagination';
 import { RecentService, RecentSubmission } from '../recent.service';
 
@@ -26,6 +26,8 @@ export class RecentSubmissionsComponent implements OnInit {
   readonly statuses = REPORT_STATUSES;
   readonly pageSize = PAGE_SIZE;
   readonly statusFilter = signal('');
+  readonly cpuArchitectures = CPU_ARCHITECTURES;
+  readonly cpuFilter = signal('');
   readonly searchQuery = signal('');
   readonly page = signal(1);
 
@@ -42,11 +44,13 @@ export class RecentSubmissionsComponent implements OnInit {
       switchMap(params => {
         this.searchQuery.set(params.get('q') ?? '');
         this.statusFilter.set(params.get('status') ?? '');
+        this.cpuFilter.set(params.get('cpu') ?? '');
         this.page.set(pageFromParam(params.get('page')));
         this.loadError.set(false);
         return this.recentService.getRecent({
           q: this.searchQuery(),
           status: this.statusFilter(),
+          cpu: this.cpuFilter(),
           page: this.page()
         }).pipe(catchError(() => {
           this.loadError.set(true);
@@ -64,6 +68,10 @@ export class RecentSubmissionsComponent implements OnInit {
 
   onStatusFilterChange(status: string) {
     this.navigate({ status: status || null, page: null });
+  }
+
+  onCpuFilterChange(cpu: string) {
+    this.navigate({ cpu: cpu || null, page: null });
   }
 
   onSearch(query: string) {
