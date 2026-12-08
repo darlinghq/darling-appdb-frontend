@@ -27,6 +27,9 @@
             <mat-form-field appearance="outline">
               <mat-label>Name</mat-label>
               <input matInput formControlName="name" [maxlength]="maxSoftwareNameLength" />
+              @if (versionInName(form.get('software.name')?.value); as found) {
+                <mat-hint class="version-warning">Does "{{ found }}" belong in the name? It looks like a version number: keep it only if it is part of the product's name.</mat-hint>
+              }
               <mat-hint align="end">{{ form.get('software.name')?.value?.length ?? 0 }} / {{ maxSoftwareNameLength }}</mat-hint>
               @if (form.get('software.name')?.hasError('required') && form.get('software.name')?.touched) {
                 <mat-error>Name is required</mat-error>

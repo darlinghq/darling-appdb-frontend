@@ -16,6 +16,9 @@
           @if (form.controls.name.hasError('required')) {
             <mat-error>Name is required</mat-error>
           }
+          @if (versionInName(form.controls.name.value); as found) {
+            <mat-hint class="version-warning">Does "{{ found }}" belong in the name? It looks like a version number: keep it only if it is part of the product's name.</mat-hint>
+          }
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="full">

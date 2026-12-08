@@ -166,4 +166,19 @@ describe('SubmitWizardComponent', () => {
     expect(component.form.get('software.name')?.value).toBe('Figma');
     expect(component.form.get('software.productLink')?.value).toBe('https://figma.com');
   });
+
+  it('asks whether a version-like part belongs in the software name', () => {
+    const { fixture, component } = setup();
+    flushCategories();
+    const warning = () => (fixture.nativeElement as HTMLElement).querySelector('.version-warning');
+
+    component.form.patchValue({ software: { name: 'PearCalc' } });
+    fixture.detectChanges();
+    expect(warning()).toBeNull();
+
+    component.form.patchValue({ software: { name: 'PearCalc v3' } });
+    fixture.detectChanges();
+    expect(warning()?.textContent).toContain('"v3"');
+    expect(component.form.get('software.name')!.valid).toBe(true);
+  });
 });

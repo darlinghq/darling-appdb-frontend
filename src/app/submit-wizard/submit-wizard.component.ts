@@ -9,6 +9,7 @@ import { SoftwareService } from '../software.service';
 import { MAX_SCREENSHOTS } from '../screenshot-resize';
 import { ScreenshotResizeService } from '../screenshot-resize.service';
 import { buildBundlePayload, VersionMode } from '../bundle-payload';
+import { findVersionInName } from '../version-in-name';
 
 /** Server error keys that describe the submission as a whole, not one field. */
 // Keep in sync with maxSoftwareNameLength / maxVersionLength in the backend (validation.go).
@@ -54,6 +55,7 @@ export class SubmitWizardComponent implements OnInit {
   readonly maxScreenshots = MAX_SCREENSHOTS;
   readonly maxSoftwareNameLength = MAX_SOFTWARE_NAME_LENGTH;
   readonly maxVersionLength = MAX_VERSION_LENGTH;
+  readonly versionInName = findVersionInName;
 
   constructor(
     route: ActivatedRoute,

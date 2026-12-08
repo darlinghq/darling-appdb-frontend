@@ -6,3 +6,8 @@
 .form-error {
   color: var(--mat-sys-error, #b3261e);
 }
+
+/* Mild warning, not an error: the name is still accepted. */
+.version-warning {
+  color: var(--mat-sys-tertiary, #8a5a00);
+}
