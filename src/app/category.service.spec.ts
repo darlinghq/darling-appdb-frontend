@@ -86,11 +86,12 @@ describe('CategoryService', () => {
     expect(await resultPromise).toBe('does-not-exist');
   });
 
-  it('getCategoryContents sends status, q and the page as query params', async () => {
-    const resultPromise = firstValueFrom(service.getCategoryContents('productivity', { status: 'gold', q: 'calc', page: 2 }));
+  it('getCategoryContents sends status, cpu, q and the page as query params', async () => {
+    const resultPromise = firstValueFrom(service.getCategoryContents('productivity', { status: 'gold', cpu: 'arm64', q: 'calc', page: 2 }));
 
     const req = httpMock.expectOne(r => r.url === '/api/category/productivity');
     expect(req.request.params.get('status')).toBe('gold');
+    expect(req.request.params.get('cpu')).toBe('arm64');
     expect(req.request.params.get('q')).toBe('calc');
     expect(req.request.params.get('from')).toBe(String(PAGE_SIZE));
     expect(req.request.params.get('count')).toBe(String(PAGE_SIZE));

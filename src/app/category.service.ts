@@ -79,6 +79,9 @@ function toHttpParams(filter?: SoftwareFilter): HttpParams {
   if (filter?.status) {
     params = params.set('status', filter.status);
   }
+  if (filter?.cpu) {
+    params = params.set('cpu', filter.cpu);
+  }
   if (filter?.q) {
     params = params.set('q', filter.q);
   }
@@ -95,6 +98,8 @@ function toSoftwarePage(response: HttpResponse<SoftwareOverview[]>): SoftwarePag
 
 export interface SoftwareFilter {
   status?: string;
+  /** One of CPU_ARCHITECTURES; universal software matches each architecture it lists. */
+  cpu?: string;
   q?: string;
   /** 1-based page number; defaults to the first page. */
   page?: number;

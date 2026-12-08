@@ -76,20 +76,21 @@ describe('SearchResultsComponent', () => {
     expect(compiled.textContent).toContain('No software matches');
   });
 
-  it('requests the page and status from the URL and shows a paginator for several pages', () => {
-    queryParamMap.next(convertToParamMap({ q: 'pear', status: 'gold', page: '2' }));
+  it('requests the page, status and architecture from the URL and shows a paginator for several pages', () => {
+    queryParamMap.next(convertToParamMap({ q: 'pear', status: 'gold', cpu: 'x86-64', page: '2' }));
     fixture.detectChanges();
 
     const req = httpMock.expectOne(r => r.url === '/api/search');
     expect(req.request.params.get('from')).toBe('24');
     expect(req.request.params.get('status')).toBe('gold');
+    expect(req.request.params.get('cpu')).toBe('x86-64');
     req.flush([{ name: 'pearCalc', shortName: 'pearcalc' }], { headers: { 'X-Total-Count': '30' } });
     fixture.detectChanges();
 
     expect((fixture.nativeElement as HTMLElement).querySelector('mat-paginator')?.textContent).toContain('25 – 30 of 30');
   });
 
-  it('puts the status filter and page in the URL', () => {
+  it('puts the status and architecture filters and page in the URL', () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
     fixture.detectChanges();
@@ -97,6 +98,12 @@ describe('SearchResultsComponent', () => {
 
     fixture.componentInstance.onStatusFilterChange('gold');
     expect(navigate).toHaveBeenCalledWith([], expect.objectContaining({ queryParams: { status: 'gold', page: null } }));
+
+    fixture.componentInstance.onCpuFilterChange('arm64');
+    expect(navigate).toHaveBeenCalledWith([], expect.objectContaining({ queryParams: { cpu: 'arm64', page: null } }));
+
+    fixture.componentInstance.onCpuFilterChange('');
+    expect(navigate).toHaveBeenCalledWith([], expect.objectContaining({ queryParams: { cpu: null, page: null } }));
 
     fixture.componentInstance.onPage({ pageIndex: 1, previousPageIndex: 0, pageSize: 24, length: 30 });
     expect(navigate).toHaveBeenCalledWith([], expect.objectContaining({ queryParams: { page: 2 } }));
