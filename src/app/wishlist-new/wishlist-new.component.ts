@@ -4,6 +4,7 @@ import { AbstractControl, FormControl, FormGroup, ValidationErrors, Validators }
 import { HttpErrorResponse } from '@angular/common/http';
 import { ProposeResult, WishlistService } from '../wishlist.service';
 import { serverErrorMessage } from '../http-error-message';
+import { findVersionInName } from '../version-in-name';
 
 const GENERIC_ERROR = 'Something went wrong while submitting. Please try again.';
 
@@ -41,6 +42,7 @@ function productLinkValidator(control: AbstractControl): ValidationErrors | null
 export class WishlistNewComponent {
   readonly maxName = 100;
   readonly maxDescription = 80;
+  readonly versionInName = findVersionInName;
 
   readonly form = new FormGroup({
     name: new FormControl('', { nonNullable: true, validators: [trimmedRequired, Validators.maxLength(this.maxName)] }),

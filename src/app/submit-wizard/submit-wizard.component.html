@@ -27,6 +27,9 @@
             <mat-form-field appearance="outline">
               <mat-label>Name</mat-label>
               <input matInput formControlName="name" [maxlength]="maxSoftwareNameLength" />
+              @if (versionInName(form.get('software.name')?.value); as found) {
+                <mat-hint class="version-warning">Does "{{ found }}" belong in the name? It looks like a version number: keep it only if it is part of the product's name.</mat-hint>
+              }
               <mat-hint align="end">{{ form.get('software.name')?.value?.length ?? 0 }} / {{ maxSoftwareNameLength }}</mat-hint>
               @if (form.get('software.name')?.hasError('required') && form.get('software.name')?.touched) {
                 <mat-error>Name is required</mat-error>
@@ -80,18 +83,17 @@
 
         <section>
           <h3>Version</h3>
-          <mat-form-field appearance="outline">
-            <mat-label>Version</mat-label>
-            <mat-select [value]="versionMode()" (selectionChange)="setVersionMode($event.value)">
-              @if (!softwareName) {
-                <mat-option value="none">Don't add a version</mat-option>
-              }
-              <mat-option value="new">Add a new version</mat-option>
-              @if (existingVersionOption(); as existing) {
-                <mat-option value="existing">Existing version {{ existing }}</mat-option>
-              }
-            </mat-select>
-          </mat-form-field>
+          @if (softwareName) {
+            <mat-form-field appearance="outline">
+              <mat-label>Version</mat-label>
+              <mat-select [value]="versionMode()" (selectionChange)="setVersionMode($event.value)">
+                <mat-option value="new">Add a new version</mat-option>
+                @if (existingVersionOption(); as existing) {
+                  <mat-option value="existing">Existing version {{ existing }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          }
 
           @if (versionMode() === 'new') {
             <div formGroupName="version">
@@ -125,12 +127,12 @@
           <h3>Compatibility report</h3>
           <mat-checkbox
             [checked]="reportEnabled()"
-            [disabled]="versionMode() === 'none' || versionMode() === 'existing'"
+            [disabled]="reportRequired()"
             (change)="setReportEnabled($event.checked)">
             Add a compatibility report
           </mat-checkbox>
-          @if (versionMode() === 'none') {
-            <p class="hint">Choose a version to attach a report to it.</p>
+          @if (!softwareName) {
+            <p class="hint">New software needs a version and a compatibility report, so others know how well it runs.</p>
           }
 
           @if (reportEnabled()) {

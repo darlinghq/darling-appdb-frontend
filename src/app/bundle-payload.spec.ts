@@ -7,7 +7,7 @@ const report = { status: 'gold', description: 'works' };
 function state(over: Partial<BundleState>): BundleState {
   return {
     softwareName: null, software: null,
-    versionMode: 'none', existingVersionId: null, version: null,
+    versionMode: 'new', existingVersionId: null, version: null,
     report: null, screenshots: [],
     ...over,
   };
@@ -24,12 +24,6 @@ describe('buildBundlePayload', () => {
       version: { version: '1.1', download: 'https://example.com/1.1.zip' },
       report: { status: 'gold', description: 'works', screenshots: ['data:image/png;base64,AAA'] },
     });
-  });
-
-  it('builds a software-only submission without version or report keys', () => {
-    const payload = buildBundlePayload(state({ software }));
-
-    expect(Object.keys(payload)).toEqual(['software']);
   });
 
   it('builds a new version for existing software', () => {
@@ -49,10 +43,17 @@ describe('buildBundlePayload', () => {
     });
   });
 
-  it('ignores stale version fields when the mode is none', () => {
-    const payload = buildBundlePayload(state({ software, versionMode: 'none', version, existingVersionId: '9' }));
+  it('ignores a stale new version when the mode is existing', () => {
+    const payload = buildBundlePayload(state({ softwareName: 'pearcalc', versionMode: 'existing', version, existingVersionId: '1.0', report }));
 
     expect(payload.version).toBeUndefined();
+    expect(payload.versionId).toBe('1.0');
+  });
+
+  it('ignores a stale existing version id when the mode is new', () => {
+    const payload = buildBundlePayload(state({ software, versionMode: 'new', version, existingVersionId: '9', report }));
+
     expect(payload.versionId).toBeUndefined();
+    expect(payload.version).toEqual(version);
   });
 });

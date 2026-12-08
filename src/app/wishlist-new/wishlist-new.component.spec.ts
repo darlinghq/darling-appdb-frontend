@@ -127,4 +127,16 @@ describe('WishlistNewComponent', () => {
     expect(fixture.componentInstance.form.controls.name.value).toBe('Figma');
     expect(fixture.componentInstance.form.controls.description.value).toBe('');
   });
+
+  it('asks whether a version-like part belongs in the name, without blocking submission', () => {
+    setup(of({ prUrl: 'https://github.com/x/y/pull/8', prNumber: 8 }));
+    fill({ name: 'PearCalc', productLink: link });
+    expect(el().querySelector('.version-warning')).toBeNull();
+
+    fill({ name: 'PearCalc 2.1' });
+    expect(el().querySelector('.version-warning')?.textContent).toContain('"2.1"');
+
+    submit();
+    expect(propose).toHaveBeenCalled();
+  });
 });

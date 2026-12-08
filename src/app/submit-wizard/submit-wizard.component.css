@@ -78,3 +78,8 @@ section > h3 {
   color: #b00020;
   margin: 4px 0 0;
 }
+
+/* Mild warning, not an error: the name is still accepted. */
+.version-warning {
+  color: var(--mat-sys-tertiary, #8a5a00);
+}
