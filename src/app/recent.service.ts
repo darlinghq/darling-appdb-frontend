@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
+import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { PAGE_SIZE, SoftwareOverview } from './category.service';
+import { SoftwareFilter, SoftwareOverview, toHttpParams } from './category.service';
 import { Submitter } from './software.service';
 
 export interface RecentSubmission extends SoftwareOverview {
@@ -10,11 +10,7 @@ export interface RecentSubmission extends SoftwareOverview {
   submitter?: Submitter;
 }
 
-export interface RecentFilter {
-  q?: string;
-  status?: string;
-  page?: number;
-}
+export type RecentFilter = SoftwareFilter;
 
 export interface RecentPage {
   items: RecentSubmission[];
@@ -29,18 +25,8 @@ export class RecentService {
 
   /** Paginated list of recent submissions across AppDB, newest first. */
   public getRecent(filter?: RecentFilter): Observable<RecentPage> {
-    const page = Math.max(1, filter?.page ?? 1);
-    let params = new HttpParams()
-      .set('from', (page - 1) * PAGE_SIZE)
-      .set('count', PAGE_SIZE);
-    if (filter?.status) {
-      params = params.set('status', filter.status);
-    }
-    if (filter?.q) {
-      params = params.set('q', filter.q);
-    }
     return this.httpClient
-      .get<RecentSubmission[]>('/api/recent', { params, observe: 'response' })
+      .get<RecentSubmission[]>('/api/recent', { params: toHttpParams(filter), observe: 'response' })
       .pipe(map((response: HttpResponse<RecentSubmission[]>) => {
         const items = response.body ?? [];
         const total = Number(response.headers.get('X-Total-Count'));
