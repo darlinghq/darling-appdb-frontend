@@ -8,7 +8,7 @@ function state(over: Partial<BundleState>): BundleState {
   return {
     softwareName: null, software: null,
     versionMode: 'new', existingVersionId: null, version: null,
-    report: null, screenshots: [],
+    report: null, screenshots: [], notifyFixes: true,
     ...over,
   };
 }
@@ -23,6 +23,7 @@ describe('buildBundlePayload', () => {
       software: { name: 'newapp', links: { product: 'https://example.com' }, cpu: ['x86-64'], free: true, categories: ['productivity'] },
       version: { version: '1.1', download: 'https://example.com/1.1.zip' },
       report: { status: 'gold', description: 'works', screenshots: ['data:image/png;base64,AAA'] },
+      notifyFixes: true,
     });
   });
 
@@ -40,7 +41,36 @@ describe('buildBundlePayload', () => {
     expect(payload).toEqual({
       softwareName: 'pearcalc', versionId: '1.0',
       report: { status: 'gold', description: 'works', screenshots: [] },
+      notifyFixes: true,
     });
+  });
+
+  it('sends an opt-out of fix notifications with a report', () => {
+    const payload = buildBundlePayload(state({ softwareName: 'pearcalc', versionMode: 'existing', existingVersionId: '1.0', report, notifyFixes: false }));
+
+    expect(payload.notifyFixes).toBe(false);
+  });
+
+  it('omits notifyFixes without a report', () => {
+    const payload = buildBundlePayload(state({ softwareName: 'pearcalc', versionMode: 'new', version }));
+
+    expect('notifyFixes' in payload).toBe(false);
+  });
+
+  it('sends notifyFixes for a non-platinum status other than gold', () => {
+    const payload = buildBundlePayload(state({
+      softwareName: 'pearcalc', versionMode: 'existing', existingVersionId: '1.0', report: { ...report, status: 'bronze' },
+    }));
+
+    expect(payload.notifyFixes).toBe(true);
+  });
+
+  it('omits notifyFixes for a platinum report', () => {
+    const payload = buildBundlePayload(state({
+      softwareName: 'pearcalc', versionMode: 'existing', existingVersionId: '1.0', report: { ...report, status: 'platinum' },
+    }));
+
+    expect('notifyFixes' in payload).toBe(false);
   });
 
   it('ignores a stale new version when the mode is existing', () => {

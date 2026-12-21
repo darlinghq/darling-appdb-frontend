@@ -195,6 +195,12 @@
                   <p class="screenshot-error">{{ serverErrors()['report.screenshots'] }}</p>
                 }
               </div>
+
+              @if (form.get('report.status')?.value !== 'platinum') {
+                <mat-checkbox [checked]="notifyFixes()" (change)="notifyFixes.set($event.checked)">
+                  Notify me about fixes: my report text is posted publicly to a GitHub issue under my account
+                </mat-checkbox>
+              }
             </div>
           }
         </section>

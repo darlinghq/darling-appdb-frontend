@@ -52,6 +52,7 @@ export class SubmitWizardComponent implements OnInit {
   readonly categories = signal<Category[] | null>(null);
   readonly screenshots = signal<string[]>([]);
   readonly screenshotError = signal<string | null>(null);
+  readonly notifyFixes = signal(true);
 
   readonly cpuArchitectures = CPU_ARCHITECTURES;
   readonly statuses = REPORT_STATUSES;
@@ -221,6 +222,7 @@ export class SubmitWizardComponent implements OnInit {
       version: mode === 'new' ? this.form.get('version')!.value : null,
       report: this.reportEnabled() ? this.form.get('report')!.value : null,
       screenshots: this.reportEnabled() ? this.screenshots() : [],
+      notifyFixes: this.notifyFixes(),
     });
 
     this.submissionService.submitBundle(payload).subscribe({
