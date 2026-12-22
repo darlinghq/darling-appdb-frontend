@@ -252,6 +252,17 @@ describe('SubmitWizardComponent', () => {
     expect(http.expectOne('/api/submissions').request.body.report).toEqual({ ...REPORT, status: 'platinum', screenshots: [] });
   });
 
+  it('leaves no hidden crash detail error behind after a platinum round trip', () => {
+    const { component } = setup({ name: 'pearcalc', version: '1.0' });
+    component.form.patchValue({ report: REPORT });
+    component.form.patchValue({ report: { failure: { framework: 'bad/name', signal: 'SIGSEGV' } } });
+    component.form.patchValue({ report: { status: 'platinum' } });
+    component.form.patchValue({ report: { status: 'bronze' } });
+
+    expect(component.canSubmit()).toBe(true);
+    expect(component.form.get('report.failure')!.value).toEqual({ symbol: '', framework: '', signal: '' });
+  });
+
   it('does not let crash details of a switched-off report block a version submission', () => {
     const { component } = setup({ name: 'pearcalc' }, { versionMode: 'new' });
     http.expectOne('/api/software/pearcalc').flush({ name: 'pearcalc', links: {}, cpu: [], free: true, categories: [], lastVersion: null });
@@ -277,8 +288,12 @@ describe('SubmitWizardComponent', () => {
       { status: 400, statusText: 'Bad Request' });
     fixture.detectChanges();
 
-    for (const message of ['bad ref', 'bad symbol', 'bad framework', 'bad signal']) {
-      expect(fixture.nativeElement.textContent).toContain(message);
+    const el = fixture.nativeElement as HTMLElement;
+    for (const [control, message] of [['darlingRef', 'bad ref'], ['symbol', 'bad symbol'], ['framework', 'bad framework'], ['signal', 'bad signal']]) {
+      const field = el.querySelector(`[formControlName="${control}"]`)!;
+      const error = Array.from(el.querySelectorAll('[role="alert"]')).find(e => e.textContent?.trim() === message);
+      expect(error?.id, control).toBeTruthy();
+      expect(field.getAttribute('aria-describedby')?.split(' '), control).toContain(error!.id);
     }
   });
 

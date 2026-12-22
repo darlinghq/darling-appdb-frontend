@@ -104,7 +104,7 @@ export class SubmitWizardComponent implements OnInit {
         status: ['', Validators.required],
         description: ['', Validators.required],
         darlingRef: ['', Validators.pattern(DARLING_REF_PATTERN)],
-        failure: this.fb.group({
+        failure: this.fb.nonNullable.group({
           symbol: ['', Validators.pattern(SYMBOL_PATTERN)],
           framework: ['', Validators.pattern(FRAMEWORK_PATTERN)],
           signal: [''],
@@ -177,9 +177,16 @@ export class SubmitWizardComponent implements OnInit {
     this.syncFailureGroup();
   }
 
-  /** A platinum app did not fail, so its hidden crash details are neither validated nor sent. */
+  /**
+   * A platinum app did not fail: its crash details are cleared, so no error can
+   * come back hidden in the collapsed section, and are neither validated nor sent.
+   */
   private syncFailureGroup() {
-    this.toggle('report.failure', this.reportEnabled() && this.form.get('report.status')!.value !== 'platinum');
+    const platinum = this.form.get('report.status')!.value === 'platinum';
+    if (platinum) {
+      this.form.get('report.failure')!.reset(undefined, { emitEvent: false });
+    }
+    this.toggle('report.failure', this.reportEnabled() && !platinum);
   }
 
   private toggle(name: string, enabled: boolean) {
