@@ -305,6 +305,37 @@ describe('SubmitWizardComponent', () => {
     expect(details().open).toBe(false);
   });
 
+  it('opens a closed crash section when the server rejects one of its fields', () => {
+    const { fixture, component } = setup({ name: 'pearcalc', version: '1.0' });
+    const details = () => (fixture.nativeElement as HTMLElement).querySelector('details')!;
+    const toggleTo = (open: boolean) => {
+      details().open = open;
+      details().dispatchEvent(new Event('toggle'));
+      fixture.detectChanges();
+    };
+    component.form.patchValue({ report: { ...REPORT, failure: { symbol: '_foo' } } });
+    toggleTo(true);
+    toggleTo(false);
+    component.submit();
+
+    http.expectOne('/api/submissions').flush({ 'report.failure.symbol': 'bad symbol' }, { status: 400, statusText: 'Bad Request' });
+    fixture.detectChanges();
+
+    expect(details().open).toBe(true);
+    expect(details().textContent).toContain('bad symbol');
+    toggleTo(false);
+    expect(details().open).toBe(true);
+  });
+
+  it('lets the subscript of the new fields grow with its text', () => {
+    const { fixture } = setup({ name: 'pearcalc', version: '1.0' });
+    const el = fixture.nativeElement as HTMLElement;
+    for (const control of ['darlingRef', 'symbol', 'framework', 'signal']) {
+      const field = el.querySelector(`[formControlName="${control}"]`)!.closest('mat-form-field')!;
+      expect(field.querySelector('.mat-mdc-form-field-subscript-dynamic-size'), control).not.toBeNull();
+    }
+  });
+
   it('shows the server errors for the Darling build and crash details', () => {
     const { fixture, component } = setup({ name: 'pearcalc', version: '1.0' });
     component.form.patchValue({ report: REPORT });
