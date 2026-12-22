@@ -66,6 +66,7 @@ describe('SubmitWizardComponent', () => {
       software: { name: 'newapp', links: { product: 'https://example.com' }, cpu: ['x86-64'], free: true, categories: ['productivity'] },
       version: VERSION,
       report: { ...REPORT, screenshots: ['data:image/jpeg;base64,FAKE-a.png'] },
+      notifyFixes: false,
     });
     req.flush({ prUrl: 'https://github.com/x/y/pull/9', prNumber: 9 });
     http.verify();
@@ -168,7 +169,7 @@ describe('SubmitWizardComponent', () => {
     component.submit();
 
     expect(http.expectOne('/api/submissions').request.body).toEqual({
-      softwareName: 'pearcalc', versionId: '1.0', report: { ...REPORT, screenshots: [] },
+      softwareName: 'pearcalc', versionId: '1.0', report: { ...REPORT, screenshots: [] }, notifyFixes: false,
     });
   });
 
@@ -356,6 +357,32 @@ describe('SubmitWizardComponent', () => {
       expect(error?.id, control).toBeTruthy();
       expect(field.getAttribute('aria-describedby')?.split(' '), control).toContain(error!.id);
     }
+  });
+
+  it('leaves fix notifications off, says the report is posted publicly, and sends the opt-in when checked', () => {
+    const { fixture, component } = setup({ name: 'pearcalc', version: '1.0' });
+    const box = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('mat-checkbox'))
+      .find(c => c.textContent?.includes('Notify me about fixes'));
+    expect(box?.textContent).toContain('posted publicly to a GitHub issue under my account');
+    const input = box!.querySelector('input')!;
+    expect(input.checked).toBe(false);
+
+    input.click();
+    component.form.patchValue({ report: REPORT });
+    component.submit();
+
+    expect(http.expectOne('/api/submissions').request.body.notifyFixes).toBe(true);
+  });
+
+  it('offers no fix notification for a platinum report', () => {
+    const { fixture, component } = setup({ name: 'pearcalc', version: '1.0' });
+    component.form.patchValue({ report: { ...REPORT, status: 'platinum' } });
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('Notify me about fixes');
+    component.submit();
+
+    expect('notifyFixes' in http.expectOne('/api/submissions').request.body).toBe(false);
   });
 
   it('puts the server validation errors, with their section prefixes, into serverErrors', () => {

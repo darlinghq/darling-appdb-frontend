@@ -17,6 +17,7 @@ export interface BundleState {
   version: { version: string; download: string } | null;
   report: { status: string; description: string; darlingRef?: string; failure?: ReportDetails['failure'] } | null;
   screenshots: string[];
+  notifyFixes: boolean;
 }
 
 /** Body of POST /api/submissions; absent sections are omitted. */
@@ -26,6 +27,7 @@ export interface BundlePayload {
   versionId?: string;
   version?: { version: string; download: string };
   report?: { status: string; description: string; screenshots: string[] } & ReportDetails;
+  notifyFixes?: boolean;
 }
 
 export function buildBundlePayload(state: BundleState): BundlePayload {
@@ -47,6 +49,10 @@ export function buildBundlePayload(state: BundleState): BundlePayload {
   if (state.report) {
     payload.report = { status: state.report.status, description: state.report.description, screenshots: state.screenshots };
     Object.assign(payload.report, reportDetails(state.report));
+    // A platinum app has nothing to fix, so the backend posts nothing for it.
+    if (state.report.status !== 'platinum') {
+      payload.notifyFixes = state.notifyFixes;
+    }
   }
 
   return payload;
