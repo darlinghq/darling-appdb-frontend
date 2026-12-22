@@ -22,6 +22,11 @@ export function isHttpUrl(value: string): boolean {
   }
 }
 
+/** The URL when it points at github.com over https, else null. */
+export function githubUrl(url: string | undefined): string | null {
+  return url && url.startsWith('https://github.com/') ? url : null;
+}
+
 /** Form validator: { badUrl: true } unless the value is empty or an http(s) URL (see isHttpUrl). */
 export function httpUrlValidator(control: AbstractControl): ValidationErrors | null {
   const value = String(control.value ?? '');

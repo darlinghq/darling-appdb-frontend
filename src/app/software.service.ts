@@ -19,6 +19,35 @@ export class SoftwareService {
       `/api/software/${encodeURIComponent(name)}/versions/${encodeURIComponent(version)}`
     );
   }
+
+  public getKnownIssues(name: string): Observable<KnownIssues> {
+    return this.httpClient.get<KnownIssues>(`/api/software/${encodeURIComponent(name)}/issues`);
+  }
+}
+
+/** A darling bug linked to an app. */
+export interface KnownBug {
+  number: number;
+  title: string;
+  state: 'open' | 'closed';
+  stateReason: string;
+  url: string;
+}
+
+export interface LandedFix {
+  /** darlinghq/<repo>#<number> */
+  ref: string;
+  url: string;
+  title: string;
+  /** Absent for a fix only ever seen as released. */
+  landedAt?: string;
+  released: boolean;
+}
+
+export interface KnownIssues {
+  appIssue: { number: number; url: string; state: string } | null;
+  bugs: KnownBug[];
+  fixes: LandedFix[];
 }
 
 /** Who submitted a report, from git history. `login` only when reliably known. */

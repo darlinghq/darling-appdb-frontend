@@ -1,9 +1,9 @@
 import { Component, ChangeDetectionStrategy, input, computed } from '@angular/core';
 import { Submitter } from '../software.service';
+import { githubUrl } from '../http-url';
 
 /** What GitHub allows in a username; anything else is never put in a link. */
 const COMMIT_HASH = /^[0-9a-f]{7,40}$/;
-const GITHUB_URL_PREFIX = 'https://github.com/';
 
 export const GITHUB_LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
 
@@ -28,10 +28,7 @@ export class ReportBylineComponent {
   });
 
   /** The commit link target; only ever a github.com URL. */
-  readonly safeCommitUrl = computed(() => {
-    const u = this.commitUrl();
-    return u && u.startsWith(GITHUB_URL_PREFIX) ? u : null;
-  });
+  readonly safeCommitUrl = computed(() => githubUrl(this.commitUrl()));
 
   /** The login to link to, or null when unknown or not a valid GitHub login. */
   readonly linkLogin = computed(() => {

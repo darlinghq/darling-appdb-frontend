@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
+import { DATE_PIPE_DEFAULT_OPTIONS } from '@angular/common';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 
@@ -228,3 +229,122 @@ describe('SoftwareDetailComponent category icons', () => {
   });
 });
 
+
+describe('SoftwareDetailComponent known issues', () => {
+  let fixture: ComponentFixture<SoftwareDetailComponent>;
+  let http: HttpTestingController;
+
+  const app = { name: 'my app', links: {}, cpu: [], free: true, categories: [], lastVersion: null };
+  const url = '/api/software/my%20app/issues';
+
+  const known = {
+    appIssue: { number: 7, url: 'https://github.com/darlinghq/darling-appdb-database/issues/7', state: 'open' },
+    bugs: [
+      { number: 1, title: '<img src=x> crash', state: 'open', stateReason: '', url: 'https://github.com/darlinghq/darling/issues/1' },
+      { number: 2, title: 'hang', state: 'closed', stateReason: 'completed', url: 'https://github.com/darlinghq/darling/issues/2' },
+      { number: 3, title: 'odd', state: 'closed', stateReason: 'not_planned', url: 'https://github.com/darlinghq/darling/issues/3' },
+      { number: 4, title: 'twice', state: 'closed', stateReason: 'duplicate', url: 'javascript:alert(1)' }
+    ],
+    fixes: [
+      { ref: 'darlinghq/darling#10', url: 'https://github.com/darlinghq/darling/pull/10', title: 'Fix crash', landedAt: '2026-06-15T12:00:00Z', released: false },
+      { ref: 'darlinghq/darling#11', url: 'https://github.com/darlinghq/darling/pull/11', title: 'Fix hang', released: true },
+      { ref: 'darlinghq/darling#12', url: 'https://github.com.evil.example/pull/12', title: 'Fix odd', landedAt: '2026-06-16T12:00:00Z', released: true }
+    ]
+  };
+
+  function load(): HTMLElement {
+    fixture = TestBed.createComponent(SoftwareDetailComponent);
+    fixture.detectChanges();
+    http.expectOne('/api/software/my app').flush(app);
+    http.match('/api/category');
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  function answer(body: object): HTMLElement {
+    const el = load();
+    http.expectOne(url).flush(body);
+    fixture.detectChanges();
+    return el;
+  }
+
+  function fail(status: number): HTMLElement {
+    const el = load();
+    http.expectOne(url).flush({ message: 'x' }, { status, statusText: 'x' });
+    fixture.detectChanges();
+    return el;
+  }
+
+  /** One string per row: its parts, whose separating whitespace the template drops. */
+  const rows = (el: HTMLElement, selector: string) =>
+    Array.from(el.querySelectorAll(selector)).map(row => Array.from(row.children).map(c => c.textContent!.trim()).join(' '));
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [RouterTestingModule, MaterialModule],
+      declarations: [SoftwareDetailComponent, StatusBadgeComponent, ReportBylineComponent, MarkdownPipe],
+      providers: [
+        provideHttpClient(), provideHttpClientTesting(),
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ name: 'my app' }) } } },
+        // Dates render in the reader's zone; pin it so the asserted day does not depend on the runner.
+        { provide: DATE_PIPE_DEFAULT_OPTIONS, useValue: { timezone: 'UTC' } }
+      ]
+    });
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  it('links the main issue', () => {
+    const el = answer(known);
+    expect(el.querySelector('.known-issues a.main-issue')?.getAttribute('href')).toBe(known.appIssue.url);
+  });
+
+  it('lists the bugs with their state, titles as plain text', () => {
+    const el = answer(known);
+    expect(rows(el, '.known-bugs li')).toEqual([
+      '#1 <img src=x> crash open', '#2 hang fixed', '#3 odd not planned', '#4 twice not planned'
+    ]);
+    expect(el.querySelector('.known-bugs img')).toBeNull();
+    const hrefs = Array.from(el.querySelectorAll('.known-bugs a')).map(a => a.getAttribute('href'));
+    expect(hrefs).toEqual(known.bugs.slice(0, 3).map(b => b.url));
+  });
+
+  it('lists the fixes with their date and release note, linking only to GitHub', () => {
+    const el = answer(known);
+    expect(rows(el, '.known-fixes li')).toEqual([
+      'Fix crash Jun 15, 2026', 'Fix hang in a release', 'Fix odd Jun 16, 2026 in a release'
+    ]);
+    const hrefs = Array.from(el.querySelectorAll('.known-fixes a')).map(a => a.getAttribute('href'));
+    expect(hrefs).toEqual(known.fixes.slice(0, 2).map(f => f.url));
+  });
+
+  it('shows the section for any one of the three parts, with no empty lists', () => {
+    for (const part of [{ appIssue: known.appIssue }, { bugs: known.bugs }, { fixes: known.fixes }]) {
+      const el = answer({ appIssue: null, bugs: [], fixes: [], ...part });
+      expect(el.querySelector('.known-issues')).not.toBeNull();
+      expect(el.querySelectorAll('.known-issues ul').length).toBe('appIssue' in part ? 0 : 1);
+      expect(el.querySelector('.main-issue') !== null).toBe('appIssue' in part);
+    }
+  });
+
+  it('hides the section when nothing is known', () => {
+    const el = answer({ appIssue: null, bugs: [], fixes: [] });
+    expect(el.querySelector('.known-issues')).toBeNull();
+    expect(el.textContent).not.toContain('known issues');
+  });
+
+  it('hides the section quietly on 404 and 503', () => {
+    for (const status of [404, 503]) {
+      const el = fail(status);
+      expect(el.querySelector('.known-issues')).toBeNull();
+      expect(el.textContent).not.toContain('Could not load known issues');
+      expect(el.querySelector('.software-title')?.textContent).toContain('my app');
+    }
+  });
+
+  it('says so on other errors and still renders the page', () => {
+    const el = fail(500);
+    expect(el.textContent).toContain('Could not load known issues');
+    expect(el.querySelector('.software-title')?.textContent).toContain('my app');
+    expect(el.querySelector('.report')).not.toBeNull();
+  });
+});
