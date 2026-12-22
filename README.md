@@ -1,23 +1,43 @@
-# DarlingAppdb
+# darling-appdb-frontend
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 8.3.26.
+The web interface of [Darling AppDB](https://appdb.darlinghq.org), a database of how well macOS software runs in [Darling](https://github.com/darlinghq/darling). It's an Angular application. The API it talks to is served by `darling-appdb-backend`.
 
-## Development server
+## Running it
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The app will automatically reload if you change any of the source files.
+You need npm and Node.js 22.22.3 or a later 22, 24.15 or a later 24, or 26 or newer.
 
-## Code scaffolding
+```sh
+npm ci
+npm start
+```
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+Open http://localhost:4200/. The application reloads when you change a source file.
 
-## Build
+The development server forwards `/api` and `/oauth` to a backend at `http://localhost:8484`. The backend's repository isn't public. Without access to it, use the live site's API:
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory. Use the `--prod` flag for a production build.
+```sh
+PROXY_TARGET=https://appdb.darlinghq.org npm start
+```
 
-## Running unit tests
+That sends your requests to the live site, so anything you submit is real. Signing in redirects to the live site, so it doesn't complete locally.
 
-Run `ng test` to execute the unit tests via [Vitest](https://vitest.dev).
+## Building
 
-## Further help
+```sh
+npx ng build --configuration production
+```
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI README](https://github.com/angular/angular-cli/blob/master/README.md).
+The output is in `dist/darling-appdb/browser`.
+
+## Testing
+
+```sh
+npm test
+npm run lint
+```
+
+`npm test` runs the unit tests with [Vitest](https://vitest.dev), and `npm run lint` runs ESLint.
+
+## Contributing
+
+See [Contributing](https://docs.darlinghq.org/contributing/index.html) for how to submit a pull request.
