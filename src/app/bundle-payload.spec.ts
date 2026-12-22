@@ -43,6 +43,41 @@ describe('buildBundlePayload', () => {
     });
   });
 
+  it('sends the tested Darling build and crash details, trimmed', () => {
+    const payload = buildBundlePayload(state({
+      softwareName: 'pearcalc', versionMode: 'existing', existingVersionId: '1.0',
+      report: {
+        ...report,
+        darlingRef: ' abc1234 ',
+        failure: { symbol: ' _OBJC_CLASS_$_NSFoo ', framework: ' AppKit ', signal: 'SIGSEGV' },
+      },
+    }));
+
+    expect(payload.report).toEqual({
+      ...report, screenshots: [],
+      darling: { ref: 'abc1234' },
+      failure: { symbol: '_OBJC_CLASS_$_NSFoo', framework: 'AppKit', signal: 'SIGSEGV' },
+    });
+  });
+
+  it('omits empty Darling and crash fields, and empty objects', () => {
+    const payload = buildBundlePayload(state({
+      softwareName: 'pearcalc', versionMode: 'existing', existingVersionId: '1.0',
+      report: { ...report, darlingRef: '  ', failure: { symbol: '', framework: ' ', signal: '' } },
+    }));
+
+    expect(payload.report).toEqual({ ...report, screenshots: [] });
+  });
+
+  it('sends only the crash details that are filled in', () => {
+    const payload = buildBundlePayload(state({
+      softwareName: 'pearcalc', versionMode: 'existing', existingVersionId: '1.0',
+      report: { ...report, failure: { symbol: '', framework: '', signal: 'SIGABRT' } },
+    }));
+
+    expect(payload.report).toEqual({ ...report, screenshots: [], failure: { signal: 'SIGABRT' } });
+  });
+
   it('ignores a stale new version when the mode is existing', () => {
     const payload = buildBundlePayload(state({ softwareName: 'pearcalc', versionMode: 'existing', version, existingVersionId: '1.0', report }));
 

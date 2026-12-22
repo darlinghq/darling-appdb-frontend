@@ -172,6 +172,116 @@ describe('SubmitWizardComponent', () => {
     });
   });
 
+  it('sends the tested Darling build and crash details', () => {
+    const { component } = setup({ name: 'pearcalc', version: '1.0' });
+    component.form.patchValue({
+      report: { ...REPORT, darlingRef: 'v0.1.2', failure: { symbol: '_foo', framework: 'libfoo.dylib', signal: 'SIGTRAP' } },
+    });
+    component.submit();
+
+    expect(http.expectOne('/api/submissions').request.body.report).toEqual({
+      ...REPORT, screenshots: [],
+      darling: { ref: 'v0.1.2' },
+      failure: { symbol: '_foo', framework: 'libfoo.dylib', signal: 'SIGTRAP' },
+    });
+  });
+
+  it('rejects a malformed Darling build or crash detail with a pattern error', () => {
+    const { fixture, component } = setup({ name: 'pearcalc', version: '1.0' });
+    component.form.patchValue({ report: REPORT });
+    const invalid: [string, string][] = [
+      ['report.darlingRef', 'ABC1234'],
+      ['report.darlingRef', 'abc123'],
+      ['report.darlingRef', 'a'.repeat(41)],
+      ['report.darlingRef', 'v1.2'],
+      ['report.darlingRef', 'v12345.0.0'],
+      ['report.darlingRef', 'v1.0.12345678901'],
+      ['report.failure.symbol', 'a  b'],
+      ['report.failure.symbol', 'caf\u00e9'],
+      ['report.failure.framework', 'App  Kit'],
+      ['report.failure.symbol', 'a`b'],
+      ['report.failure.symbol', 'a\u0007b'],
+      ['report.failure.symbol', 'a'.repeat(301)],
+      ['report.failure.framework', 'Frameworks/AppKit'],
+      ['report.failure.framework', '-AppKit'],
+      ['report.failure.framework', 'a'.repeat(101)],
+    ];
+    for (const [path, value] of invalid) {
+      const control = component.form.get(path)!;
+      control.setValue(value);
+      expect(component.canSubmit(), `${path}=${value}`).toBe(false);
+      control.setValue('');
+    }
+    const valid: [string, string][] = [
+      ['report.darlingRef', ' abc1234 '],
+      ['report.darlingRef', 'a'.repeat(40)],
+      ['report.darlingRef', 'v1234.0.1234567890'],
+      ['report.failure.symbol', ' -[NSFoo bar] '],
+      ['report.failure.symbol', 'a'.repeat(300)],
+      ['report.failure.framework', ' Google Chrome Framework '],
+      ['report.failure.framework', 'a'.repeat(100)],
+    ];
+    for (const [path, value] of valid) {
+      component.form.get(path)!.setValue(value);
+      expect(component.canSubmit(), `${path}=${value}`).toBe(true);
+      component.form.get(path)!.setValue('');
+    }
+
+    component.form.get('report.darlingRef')!.setValue('nope');
+    component.form.markAllAsTouched();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Enter a commit hash');
+  });
+
+  it('hides crash details for a platinum report and neither sends nor validates them', () => {
+    const { fixture, component } = setup({ name: 'pearcalc', version: '1.0' });
+    const details = () => (fixture.nativeElement as HTMLElement).querySelector('details');
+    component.form.patchValue({ report: REPORT });
+    fixture.detectChanges();
+    expect(details()?.textContent).toContain('Crash details');
+    expect(details()?.open).toBe(false);
+
+    component.form.patchValue({ report: { failure: { framework: 'bad/name', signal: 'SIGSEGV' } } });
+    component.form.patchValue({ report: { status: 'platinum' } });
+    fixture.detectChanges();
+    expect(details()).toBeNull();
+    expect(component.canSubmit()).toBe(true);
+
+    component.setReportEnabled(true);
+    component.submit();
+    expect(http.expectOne('/api/submissions').request.body.report).toEqual({ ...REPORT, status: 'platinum', screenshots: [] });
+  });
+
+  it('does not let crash details of a switched-off report block a version submission', () => {
+    const { component } = setup({ name: 'pearcalc' }, { versionMode: 'new' });
+    http.expectOne('/api/software/pearcalc').flush({ name: 'pearcalc', links: {}, cpu: [], free: true, categories: [], lastVersion: null });
+    component.form.patchValue({ version: VERSION });
+    component.setReportEnabled(true);
+    component.form.patchValue({ report: { failure: { framework: 'bad/name' } } });
+
+    component.setReportEnabled(false);
+
+    expect(component.canSubmit()).toBe(true);
+  });
+
+  it('shows the server errors for the Darling build and crash details', () => {
+    const { fixture, component } = setup({ name: 'pearcalc', version: '1.0' });
+    component.form.patchValue({ report: REPORT });
+    component.submit();
+
+    http.expectOne('/api/submissions').flush(
+      {
+        'report.darling.ref': 'bad ref', 'report.failure.symbol': 'bad symbol',
+        'report.failure.framework': 'bad framework', 'report.failure.signal': 'bad signal',
+      },
+      { status: 400, statusText: 'Bad Request' });
+    fixture.detectChanges();
+
+    for (const message of ['bad ref', 'bad symbol', 'bad framework', 'bad signal']) {
+      expect(fixture.nativeElement.textContent).toContain(message);
+    }
+  });
+
   it('puts the server validation errors, with their section prefixes, into serverErrors', () => {
     const { component } = setup();
     flushCategories();

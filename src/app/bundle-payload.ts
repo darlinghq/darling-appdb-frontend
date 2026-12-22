@@ -1,6 +1,12 @@
 /** Which version the submission refers to: a new one or an existing one. */
 export type VersionMode = 'new' | 'existing';
 
+/** Optional report fields; the shape the backend stores. */
+export interface ReportDetails {
+  darling?: { ref: string };
+  failure?: { symbol?: string; framework?: string; signal?: string };
+}
+
 /** Everything the wizard has collected; sections not in use are null. */
 export interface BundleState {
   /** Existing software (opened from its page); null when adding new software. */
@@ -9,7 +15,7 @@ export interface BundleState {
   versionMode: VersionMode;
   existingVersionId: string | null;
   version: { version: string; download: string } | null;
-  report: { status: string; description: string } | null;
+  report: { status: string; description: string; darlingRef?: string; failure?: ReportDetails['failure'] } | null;
   screenshots: string[];
 }
 
@@ -19,7 +25,7 @@ export interface BundlePayload {
   software?: { name: string; links: Record<string, string>; cpu: string[]; free: boolean; categories: string[] };
   versionId?: string;
   version?: { version: string; download: string };
-  report?: { status: string; description: string; screenshots: string[] };
+  report?: { status: string; description: string; screenshots: string[] } & ReportDetails;
 }
 
 export function buildBundlePayload(state: BundleState): BundlePayload {
@@ -40,7 +46,22 @@ export function buildBundlePayload(state: BundleState): BundlePayload {
 
   if (state.report) {
     payload.report = { status: state.report.status, description: state.report.description, screenshots: state.screenshots };
+    Object.assign(payload.report, reportDetails(state.report));
   }
 
   return payload;
+}
+
+/** Trims the inputs and leaves out whatever is empty, including empty objects. */
+function reportDetails(report: NonNullable<BundleState['report']>): ReportDetails {
+  const details: ReportDetails = {};
+  const ref = report.darlingRef?.trim();
+  if (ref) {
+    details.darling = { ref };
+  }
+  const failure = Object.entries(report.failure ?? {}).map(([k, v]) => [k, v?.trim()]).filter(([, v]) => v);
+  if (failure.length > 0) {
+    details.failure = Object.fromEntries(failure);
+  }
+  return details;
 }
