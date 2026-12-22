@@ -275,6 +275,36 @@ describe('SubmitWizardComponent', () => {
     expect(component.canSubmit()).toBe(true);
   });
 
+  it('keeps the crash details open while they are invalid', () => {
+    const { fixture, component } = setup({ name: 'pearcalc' }, { versionMode: 'new' });
+    http.expectOne('/api/software/pearcalc').flush({ name: 'pearcalc', links: {}, cpu: [], free: true, categories: [], lastVersion: null });
+    const details = () => (fixture.nativeElement as HTMLElement).querySelector('details')!;
+    const toggleTo = (open: boolean) => {
+      details().open = open;
+      details().dispatchEvent(new Event('toggle'));
+      fixture.detectChanges();
+    };
+    component.setReportEnabled(true);
+    component.form.patchValue({ report: { failure: { framework: 'bad/name' } } });
+    component.form.get('report.failure.framework')!.markAsTouched();
+
+    component.setReportEnabled(false);
+    fixture.detectChanges();
+    component.setReportEnabled(true);
+    fixture.detectChanges();
+
+    expect(details().open).toBe(true);
+    expect(details().textContent).toContain('Enter the file name only');
+    toggleTo(false);
+    expect(details().open).toBe(true);
+
+    component.form.patchValue({ report: { failure: { framework: 'AppKit' } } });
+    fixture.detectChanges();
+    expect(details().open).toBe(true);
+    toggleTo(false);
+    expect(details().open).toBe(false);
+  });
+
   it('shows the server errors for the Darling build and crash details', () => {
     const { fixture, component } = setup({ name: 'pearcalc', version: '1.0' });
     component.form.patchValue({ report: REPORT });

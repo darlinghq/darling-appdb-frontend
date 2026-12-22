@@ -185,7 +185,10 @@
               }
 
               @if (form.get('report.status')?.value !== 'platinum') {
-                <details formGroupName="failure">
+                @let failureInvalid = form.get('report.failure')?.invalid;
+                <!-- Held open while invalid, or the reason Submit is disabled would be hidden. -->
+                <details #details formGroupName="failure" [open]="failureInvalid || details.open"
+                  (toggle)="details.open = details.open || !!failureInvalid">
                   <summary>Crash details (optional)</summary>
 
                   <mat-form-field appearance="outline">
