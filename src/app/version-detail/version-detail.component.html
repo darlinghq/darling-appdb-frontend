@@ -21,6 +21,8 @@
               <app-status-badge [status]="report.status"></app-status-badge>
               <app-report-byline [submitter]="report.submitter" [submittedAt]="report.submittedAt" [commit]="report.commit" [commitUrl]="report.commitUrl"></app-report-byline>
             </summary>
+            <!-- Outside <summary>: its button role would flatten these paragraphs and links. -->
+            <app-report-byline [darling]="report.darling" [failure]="report.failure" [retestFixes]="report.retestFixes"></app-report-byline>
             <div class="report-description" [innerHTML]="report.description | markdown"></div>
             @if (report.screenshots?.length) {
               <div class="screenshot-gallery">

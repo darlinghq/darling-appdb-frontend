@@ -1,4 +1,5 @@
-.byline {
+.byline,
+.detail {
   margin: 4px 0 12px;
   font-size: 13px;
   opacity: 0.75;
@@ -8,4 +9,19 @@
 .commit-hash {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 12px;
+}
+
+.failure,
+.retest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  overflow-wrap: anywhere;
+}
+
+.retest-badge {
+  font-weight: 600;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  padding: 0 6px;
 }

@@ -27,6 +27,26 @@ export interface Submitter {
   login?: string;
 }
 
+/** The Darling build a report was tested on. */
+export interface DarlingBuild {
+  /** Commit hash or release tag of darlinghq/darling. */
+  ref: string;
+  /** The build had changes that are not in `ref`. */
+  modified?: boolean;
+}
+
+export interface ReportFailure {
+  symbol?: string;
+  framework?: string;
+  signal?: string;
+}
+
+/** A landed fix that the tested build lacks. */
+export interface RetestFix {
+  ref: string;
+  url: string;
+}
+
 export interface ReportData {
   id?: string;
   status: string;
@@ -38,6 +58,10 @@ export interface ReportData {
   commit?: string;
   /** That commit on GitHub; absent when the database repo is not on GitHub. */
   commitUrl?: string;
+  darling?: DarlingBuild;
+  failure?: ReportFailure;
+  /** Only on a version's newest report, and only when a retest is worthwhile. */
+  retestFixes?: RetestFix[];
 }
 
 /** One row of the version history. */

@@ -22,3 +22,34 @@
     }
   </p>
 }
+@if (testedRef(); as ref) {
+  <p class="detail tested">
+    Tested on <span class="commit-hash">{{ ref }}</span>@if (darling()?.modified) { (with unmerged changes) }
+  </p>
+}
+@if (failure(); as f) {
+  <p class="detail failure">
+    @if (f.symbol) {
+      <span>Missing symbol: <code>{{ f.symbol }}</code></span>
+    }
+    @if (f.framework) {
+      <span>Framework: {{ f.framework }}</span>
+    }
+    @if (f.signal) {
+      <span>Signal: {{ f.signal }}</span>
+    }
+  </p>
+}
+@if (retestLinks().length) {
+  <p class="detail retest">
+    <span class="retest-badge">Retest suggested</span>
+    Fixed since this test:
+    @for (fix of retestLinks(); track fix.ref) {
+      @if (fix.url) {
+        <a [href]="fix.url" target="_blank" rel="noopener noreferrer">{{ fix.ref }}</a>
+      } @else {
+        <span>{{ fix.ref }}</span>
+      }
+    }
+  </p>
+}

@@ -61,7 +61,7 @@
         @if (software.lastVersion; as ver) {
           @if (ver.lastReport; as report) {
             <h2>Compatibility report</h2>
-            <app-report-byline [submitter]="report.submitter" [submittedAt]="report.submittedAt" [commit]="report.commit" [commitUrl]="report.commitUrl"></app-report-byline>
+            <app-report-byline [submitter]="report.submitter" [submittedAt]="report.submittedAt" [commit]="report.commit" [commitUrl]="report.commitUrl" [darling]="report.darling" [failure]="report.failure" [retestFixes]="report.retestFixes"></app-report-byline>
             <div class="report-description" [innerHTML]="report.description | markdown"></div>
             @if (report.screenshots?.length) {
               <div class="screenshot-gallery">
