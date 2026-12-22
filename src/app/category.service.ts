@@ -85,6 +85,9 @@ export function toHttpParams(filter?: SoftwareFilter): HttpParams {
   if (filter?.q) {
     params = params.set('q', filter.q);
   }
+  if (filter?.fixes) {
+    params = params.set('fixes', 'since-report');
+  }
   return params;
 }
 
@@ -102,6 +105,8 @@ export interface SoftwareFilter {
   /** One of CPU_ARCHITECTURES; universal software matches each architecture it lists. */
   cpu?: string;
   q?: string;
+  /** Only software with a fix that landed since its newest report. */
+  fixes?: boolean;
   /** 1-based page number; defaults to the first page. */
   page?: number;
 }

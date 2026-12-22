@@ -213,6 +213,45 @@ describe('CategoryDetailComponent', () => {
     expect(el().textContent).toContain('No software matches the current filters');
   });
 
+  it('restores the fixes filter from the URL and sends it', async () => {
+    queryParamMap.next(convertToParamMap({ fixes: 'since-report' }));
+    start();
+    const req = contents();
+    expect(req.request.params.get('fixes')).toBe('since-report');
+    flushPage(req, []);
+    await fixture.whenStable();
+    expect(el().querySelector<HTMLInputElement>('.fixes-filter input')!.checked).toBe(true);
+
+    queryParamMap.next(convertToParamMap({}));
+    const next = contents();
+    expect(next.request.params.has('fixes')).toBe(false);
+    flushPage(next, []);
+  });
+
+  it('puts the fixes filter in the URL and goes back to the first page', () => {
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    start();
+    flushPage(contents(), []);
+
+    el().querySelector<HTMLInputElement>('.fixes-filter input')!.click();
+    expect(navigate).toHaveBeenCalledWith([], expect.objectContaining({ queryParams: { fixes: 'since-report', page: null } }));
+
+    fixture.componentInstance.onFixesFilterChange(false);
+    expect(navigate).toHaveBeenCalledWith([], expect.objectContaining({ queryParams: { fixes: null, page: null } }));
+  });
+
+  it('reports a failed load, not a missing category', () => {
+    start();
+    contents().flush({ message: 'x' }, { status: 503, statusText: 'Unavailable' });
+    fixture.detectChanges();
+    expect(el().textContent).toContain('Could not load this category');
+    expect(el().textContent).not.toContain('was not found');
+
+    queryParamMap.next(convertToParamMap({}));
+    flushPage(contents(), [], 0);
+    expect(el().textContent).not.toContain('Could not load this category');
+  });
+
   it('shows a not-found message when the category does not exist', () => {
     start();
     contents().flush('not found', { status: 404, statusText: 'Not Found' });

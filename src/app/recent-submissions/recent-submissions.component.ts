@@ -27,6 +27,7 @@ export class RecentSubmissionsComponent implements OnInit {
   readonly statusFilter = signal('');
   readonly cpuArchitectures = CPU_ARCHITECTURES;
   readonly cpuFilter = signal('');
+  readonly fixesFilter = signal(false);
   readonly searchQuery = signal('');
   readonly page = signal(1);
 
@@ -44,12 +45,14 @@ export class RecentSubmissionsComponent implements OnInit {
         this.searchQuery.set(params.get('q') ?? '');
         this.statusFilter.set(params.get('status') ?? '');
         this.cpuFilter.set(params.get('cpu') ?? '');
+        this.fixesFilter.set(params.get('fixes') === 'since-report');
         this.page.set(pageFromParam(params.get('page')));
         this.loadError.set(false);
         return this.recentService.getRecent({
           q: this.searchQuery(),
           status: this.statusFilter(),
           cpu: this.cpuFilter(),
+          fixes: this.fixesFilter(),
           page: this.page()
         }).pipe(catchError(() => {
           this.loadError.set(true);
@@ -67,6 +70,10 @@ export class RecentSubmissionsComponent implements OnInit {
 
   onStatusFilterChange(status: string) {
     this.navigate({ status: status || null, page: null });
+  }
+
+  onFixesFilterChange(checked: boolean) {
+    this.navigate({ fixes: checked ? 'since-report' : null, page: null });
   }
 
   onCpuFilterChange(cpu: string) {

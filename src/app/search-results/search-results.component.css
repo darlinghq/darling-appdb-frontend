@@ -68,3 +68,7 @@ mat-paginator {
   margin-top: 16px;
   background: transparent;
 }
+
+.fixes-filter {
+  margin-top: 8px;
+}

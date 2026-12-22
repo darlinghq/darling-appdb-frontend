@@ -86,6 +86,53 @@ describe('RecentSubmissionsComponent', () => {
     expect(el.querySelectorAll('.mat-mdc-select-value')[0]?.textContent?.trim()).toBe('Any');
   });
 
+  it('restores the fixes filter from the URL and sends it', async () => {
+    queryParamMap.next(convertToParamMap({ fixes: 'since-report' }));
+    fixture = TestBed.createComponent(RecentSubmissionsComponent);
+    fixture.detectChanges();
+
+    const req = http.expectOne(r => r.url === '/api/recent');
+    expect(req.request.params.get('fixes')).toBe('since-report');
+    req.flush([]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector<HTMLInputElement>('.fixes-filter input')!.checked).toBe(true);
+  });
+
+  it('puts the fixes filter in the URL and resets pagination', () => {
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    fixture = TestBed.createComponent(RecentSubmissionsComponent);
+    fixture.detectChanges();
+    http.expectOne(r => r.url === '/api/recent').flush([]);
+    fixture.detectChanges();
+
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>('.fixes-filter input')!.click();
+    expect(navigate).toHaveBeenCalledWith([], expect.objectContaining({ queryParams: { fixes: 'since-report', page: null } }));
+  });
+
+  it('shows the error state when the fixes are not available yet', () => {
+    queryParamMap.next(convertToParamMap({ fixes: 'since-report' }));
+    fixture = TestBed.createComponent(RecentSubmissionsComponent);
+    fixture.detectChanges();
+    http.expectOne(r => r.url === '/api/recent').flush({ message: 'x' }, { status: 503, statusText: 'Unavailable' });
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('Could not load recent submissions');
+    expect(el.textContent).not.toContain('No submissions match');
+  });
+
+  it('links the feed of landed fixes', () => {
+    fixture = TestBed.createComponent(RecentSubmissionsComponent);
+    fixture.detectChanges();
+    http.expectOne(r => r.url === '/api/recent').flush([]);
+    const link = (fixture.nativeElement as HTMLElement).querySelector('a.feed-link')!;
+    expect(link.getAttribute('href')).toBe('/api/fixes.atom');
+    expect(link.getAttribute('type')).toBe('application/atom+xml');
+    expect(link.textContent).toContain('Feed');
+  });
+
   it('puts architecture filter changes in the URL and resets pagination', () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     fixture = TestBed.createComponent(RecentSubmissionsComponent);
