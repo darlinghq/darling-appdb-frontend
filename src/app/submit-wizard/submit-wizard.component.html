@@ -172,6 +172,64 @@
                 }
               </mat-form-field>
 
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>Darling version tested (optional)</mat-label>
+                <input matInput formControlName="darlingRef" [aria-describedby]="serverErrors()['report.darling.ref'] ? 'darling-ref-error' : ''" />
+                <mat-hint>The part after &#64; in <code>darling --version</code>, or a release tag</mat-hint>
+                @if (form.get('report.darlingRef')?.hasError('pattern')) {
+                  <mat-error>Enter a commit hash (7 to 40 lowercase hex characters) or a release tag such as v1.2.3</mat-error>
+                }
+              </mat-form-field>
+              @if (serverErrors()['report.darling.ref']) {
+                <p class="field-error" id="darling-ref-error" role="alert">{{ serverErrors()['report.darling.ref'] }}</p>
+              }
+
+              @if (form.get('report.status')?.value !== 'platinum') {
+                @let failureNeedsAttention = form.get('report.failure')?.invalid || serverErrors()['report.failure.symbol']
+                  || serverErrors()['report.failure.framework'] || serverErrors()['report.failure.signal'];
+                <!-- Held open while a field is invalid or rejected, or the reason would be hidden. -->
+                <details #details formGroupName="failure" [open]="failureNeedsAttention || details.open"
+                  (toggle)="details.open = details.open || !!failureNeedsAttention">
+                  <summary>Crash details (optional)</summary>
+
+                  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                    <mat-label>Missing symbol</mat-label>
+                    <input matInput formControlName="symbol" [aria-describedby]="serverErrors()['report.failure.symbol'] ? 'failure-symbol-error' : ''" [maxlength]="maxSymbolLength" />
+                    <mat-hint>As printed after "Symbol not found:"</mat-hint>
+                    @if (form.get('report.failure.symbol')?.invalid) {
+                      <mat-error>At most {{ maxSymbolLength }} ASCII characters, without backticks or repeated spaces</mat-error>
+                    }
+                  </mat-form-field>
+                  @if (serverErrors()['report.failure.symbol']) {
+                    <p class="field-error" id="failure-symbol-error" role="alert">{{ serverErrors()['report.failure.symbol'] }}</p>
+                  }
+
+                  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                    <mat-label>Framework or library</mat-label>
+                    <input matInput formControlName="framework" [aria-describedby]="serverErrors()['report.failure.framework'] ? 'failure-framework-error' : ''" placeholder="AppKit" [maxlength]="maxFrameworkLength" />
+                    @if (form.get('report.failure.framework')?.invalid) {
+                      <mat-error>Enter the file name only, such as AppKit or libfoo.dylib</mat-error>
+                    }
+                  </mat-form-field>
+                  @if (serverErrors()['report.failure.framework']) {
+                    <p class="field-error" id="failure-framework-error" role="alert">{{ serverErrors()['report.failure.framework'] }}</p>
+                  }
+
+                  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                    <mat-label>Crash signal</mat-label>
+                    <mat-select formControlName="signal" [aria-describedby]="serverErrors()['report.failure.signal'] ? 'failure-signal-error' : ''">
+                      <mat-option value="">None or unknown</mat-option>
+                      @for (s of failureSignals; track s) {
+                        <mat-option [value]="s">{{ s }}</mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
+                  @if (serverErrors()['report.failure.signal']) {
+                    <p class="field-error" id="failure-signal-error" role="alert">{{ serverErrors()['report.failure.signal'] }}</p>
+                  }
+                </details>
+              }
+
               <div class="screenshots-field">
                 <span class="field-label">Screenshots (optional, up to {{ maxScreenshots }})</span>
                 <div class="screenshot-list">

@@ -17,6 +17,16 @@ import { httpUrlValidator } from '../http-url';
 export const MAX_SOFTWARE_NAME_LENGTH = 100;
 export const MAX_VERSION_LENGTH = 50;
 
+// Mirrors the report.darling / report.failure rules in darling-appdb-database (validate_pr.py);
+// the server is the authority. The outer \s* is what the payload trims.
+const DARLING_REF_PATTERN = /^\s*([0-9a-f]{7,40}|v[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,10})?\s*$/;
+// Printable ASCII (no backtick in symbols) with single inner spaces.
+const SYMBOL_PATTERN = /^\s*([\x21-\x5f\x61-\x7e]+( [\x21-\x5f\x61-\x7e]+)*)?\s*$/;
+const FRAMEWORK_PATTERN = /^\s*([A-Za-z0-9][A-Za-z0-9._+-]*( [A-Za-z0-9._+-]+)*)?\s*$/;
+export const MAX_SYMBOL_LENGTH = 300;
+export const MAX_FRAMEWORK_LENGTH = 100;
+const FAILURE_SIGNALS = ['SIGABRT', 'SIGBUS', 'SIGFPE', 'SIGILL', 'SIGKILL', 'SIGSEGV', 'SIGSYS', 'SIGTRAP'];
+
 const GENERAL_ERROR_KEYS = ['submission', 'software', 'softwareName', 'version', 'versionId', 'report'];
 
 /**
@@ -59,6 +69,9 @@ export class SubmitWizardComponent implements OnInit {
   readonly maxSoftwareNameLength = MAX_SOFTWARE_NAME_LENGTH;
   readonly maxVersionLength = MAX_VERSION_LENGTH;
   readonly versionInName = findVersionInName;
+  readonly failureSignals = FAILURE_SIGNALS;
+  readonly maxSymbolLength = MAX_SYMBOL_LENGTH;
+  readonly maxFrameworkLength = MAX_FRAMEWORK_LENGTH;
 
   constructor(
     route: ActivatedRoute,
@@ -90,6 +103,12 @@ export class SubmitWizardComponent implements OnInit {
       report: this.fb.group({
         status: ['', Validators.required],
         description: ['', Validators.required],
+        darlingRef: ['', Validators.pattern(DARLING_REF_PATTERN)],
+        failure: this.fb.nonNullable.group({
+          symbol: ['', Validators.pattern(SYMBOL_PATTERN)],
+          framework: ['', Validators.pattern(FRAMEWORK_PATTERN)],
+          signal: [''],
+        }),
       }),
     });
 
@@ -109,6 +128,7 @@ export class SubmitWizardComponent implements OnInit {
       this.reportEnabled.set(this.reportRequired());
     }
     this.syncGroups();
+    this.form.get('report.status')!.valueChanges.subscribe(() => this.syncFailureGroup());
   }
 
   ngOnInit() {
@@ -154,6 +174,19 @@ export class SubmitWizardComponent implements OnInit {
     this.toggle('software', this.softwareName === null);
     this.toggle('version', this.versionMode() === 'new');
     this.toggle('report', this.reportEnabled());
+    this.syncFailureGroup();
+  }
+
+  /**
+   * A platinum app did not fail: its crash details are cleared, so no error can
+   * come back hidden in the collapsed section, and are neither validated nor sent.
+   */
+  private syncFailureGroup() {
+    const platinum = this.form.get('report.status')!.value === 'platinum';
+    if (platinum) {
+      this.form.get('report.failure')!.reset(undefined, { emitEvent: false });
+    }
+    this.toggle('report.failure', this.reportEnabled() && !platinum);
   }
 
   private toggle(name: string, enabled: boolean) {
