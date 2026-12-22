@@ -24,6 +24,12 @@
               <mat-icon>download</mat-icon> Download
             </a>
           }
+          @for (ref of software.wishlist; track ref.slug) {
+            <span class="wishlist-ref">
+              <app-star-button [slug]="ref.slug" [votes]="ref.votes" [myVote]="ref.myVote ?? false" [name]="ref.name"></app-star-button>
+              <a [routerLink]="['/wishlist', ref.slug]">Requested on the wishlist<span class="visually-hidden"> for {{ ref.name }}</span></a>
+            </span>
+          }
         </div>
       </header>
 

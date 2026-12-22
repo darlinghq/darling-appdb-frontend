@@ -77,4 +77,14 @@ export interface SoftwareDetail {
   lastVersion: VersionData | null;
   /** Newest first; absent when talking to an older backend. */
   versions?: VersionSummary[];
+  /** Votes of the wishlist entries that asked for this app; omitted when none did. */
+  wishlist?: WishlistRef[];
+}
+
+export interface WishlistRef {
+  slug: string;
+  name: string;
+  votes: number;
+  /** Only present when the viewer is logged in. */
+  myVote?: boolean;
 }

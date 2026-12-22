@@ -26,6 +26,22 @@ mat-card-content {
   gap: 8px 12px;
 }
 
+.wishlist-ref {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .version-pill {
   padding: 3px 10px;
   border-radius: 12px;

@@ -98,6 +98,12 @@ describe('WishlistListComponent', () => {
     expect(el.textContent).not.toContain('requested');
   });
 
+  it('says that added apps are hidden but can be searched', () => {
+    setup({});
+    const intro = (fixture.nativeElement as HTMLElement).querySelector('.intro')!;
+    expect(intro.textContent).toContain('Apps already in AppDB are hidden; search to find them.');
+  });
+
   it('shows an empty message when there are no results', () => {
     setup({ q: 'zzz' }, 0, []);
     const el = fixture.nativeElement as HTMLElement;
