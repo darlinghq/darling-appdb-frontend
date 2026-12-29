@@ -165,8 +165,11 @@
                 <mat-label>Description</mat-label>
                 <textarea matInput formControlName="description" rows="4"></textarea>
                 <mat-hint>Markdown is supported</mat-hint>
+                <mat-hint align="end">{{ reportDescriptionLength() }} / {{ maxReportDescriptionLength }}</mat-hint>
                 @if (form.get('report.description')?.hasError('required') && form.get('report.description')?.touched) {
                   <mat-error>Description is required</mat-error>
+                } @else if (form.get('report.description')?.hasError('tooLong')) {
+                  <mat-error>Description is too long ({{ reportDescriptionLength() }} of at most {{ maxReportDescriptionLength }} characters)</mat-error>
                 } @else if (serverErrors()['report.description']) {
                   <mat-error>{{ serverErrors()['report.description'] }}</mat-error>
                 }

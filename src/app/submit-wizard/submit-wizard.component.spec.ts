@@ -6,7 +6,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { vi } from 'vitest';
 
-import { SubmitWizardComponent } from './submit-wizard.component';
+import { MAX_REPORT_DESCRIPTION_LENGTH, SubmitWizardComponent } from './submit-wizard.component';
 import { MaterialModule } from '../material.module';
 import { StatusBadgeComponent } from '../status-badge/status-badge.component';
 import { MAX_SCREENSHOTS } from '../screenshot-resize';
@@ -95,6 +95,27 @@ describe('SubmitWizardComponent', () => {
 
     component.form.patchValue({ version: VERSION });
     expect(component.canSubmit()).toBe(true);
+  });
+
+  it('rejects a blank or too long report description, counting characters like the PR check', () => {
+    const { fixture, component } = setup();
+    flushCategories();
+    const description = component.form.get('report.description')!;
+    component.form.patchValue({ software: SOFTWARE, version: VERSION, report: { ...REPORT, description: ' \n' } });
+    expect(description.hasError('required')).toBe(true);
+    expect(component.canSubmit()).toBe(false);
+
+    description.setValue('x'.repeat(MAX_REPORT_DESCRIPTION_LENGTH + 1));
+    description.markAsTouched();
+    fixture.detectChanges();
+    expect(component.canSubmit()).toBe(false);
+    expect(fixture.nativeElement.textContent).toContain('Description is too long (20001 of at most 20000 characters)');
+
+    // An emoji is one character, though two UTF-16 units.
+    description.setValue('\u{1F600}'.repeat(MAX_REPORT_DESCRIPTION_LENGTH));
+    fixture.detectChanges();
+    expect(component.canSubmit()).toBe(true);
+    expect(fixture.nativeElement.textContent).toContain('20000 / 20000');
   });
 
   it('sends product page and download URLs trimmed', () => {
