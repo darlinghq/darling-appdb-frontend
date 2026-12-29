@@ -1,6 +1,6 @@
 import { Component, OnInit, ChangeDetectionStrategy, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormGroup, ValidationErrors as FormErrors, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { SubmissionService, SubmissionResult, ValidationErrors } from '../submission.service';
@@ -16,6 +16,23 @@ import { httpUrlValidator } from '../http-url';
 // Keep in sync with maxSoftwareNameLength / maxVersionLength in the backend (validation.go).
 export const MAX_SOFTWARE_NAME_LENGTH = 100;
 export const MAX_VERSION_LENGTH = 50;
+// Keep in sync with maxReportDescriptionLength in the backend (validation.go)
+// and MAX_DESCRIPTION in the database repo's PR check (validate_pr.py).
+export const MAX_REPORT_DESCRIPTION_LENGTH = 20000;
+
+/** Length in characters as the servers count them; an emoji is 1, not 2 as in String.length. */
+function characterCount(text: string): number {
+  return Array.from(text).length;
+}
+
+/** Required (whitespace-only counts as empty) and at most MAX_REPORT_DESCRIPTION_LENGTH characters. */
+function reportDescriptionValidator(control: AbstractControl): FormErrors | null {
+  const text = String(control.value ?? '');
+  if (text.trim() === '') {
+    return { required: true };
+  }
+  return characterCount(text) > MAX_REPORT_DESCRIPTION_LENGTH ? { tooLong: true } : null;
+}
 
 // Mirrors the report.darling / report.failure rules in darling-appdb-database (validate_pr.py);
 // the server is the authority. The outer \s* is what the payload trims.
@@ -69,6 +86,7 @@ export class SubmitWizardComponent implements OnInit {
   readonly maxScreenshots = MAX_SCREENSHOTS;
   readonly maxSoftwareNameLength = MAX_SOFTWARE_NAME_LENGTH;
   readonly maxVersionLength = MAX_VERSION_LENGTH;
+  readonly maxReportDescriptionLength = MAX_REPORT_DESCRIPTION_LENGTH;
   readonly versionInName = findVersionInName;
   readonly failureSignals = FAILURE_SIGNALS;
   readonly maxSymbolLength = MAX_SYMBOL_LENGTH;
@@ -103,7 +121,7 @@ export class SubmitWizardComponent implements OnInit {
       }),
       report: this.fb.group({
         status: ['', Validators.required],
-        description: ['', Validators.required],
+        description: ['', [Validators.required, reportDescriptionValidator]],
         darlingRef: ['', Validators.pattern(DARLING_REF_PATTERN)],
         failure: this.fb.nonNullable.group({
           symbol: ['', Validators.pattern(SYMBOL_PATTERN)],
@@ -198,6 +216,10 @@ export class SubmitWizardComponent implements OnInit {
       group.disable({ emitEvent: false });
     }
     this.form.updateValueAndValidity({ emitEvent: false });
+  }
+
+  reportDescriptionLength(): number {
+    return characterCount(this.form.get('report.description')?.value ?? '');
   }
 
   canSubmit(): boolean {
