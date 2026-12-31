@@ -18,6 +18,13 @@ describe('CpuArchitecturesComponent', () => {
     expect(CPU_ARCHITECTURE_INFO.find(a => a.arch === '68k/ppc')?.name).toContain('Classic');
   });
 
+  it('says that only well-behaved Apple IIgs apps are expected to work', () => {
+    const iigs = CPU_ARCHITECTURE_INFO.find(a => a.arch === '65c816');
+    expect(iigs?.name).toContain('Apple IIgs');
+    expect(iigs?.darling).toContain('Only well-behaved apps');
+    expect(iigs?.darling).toContain('take over the whole machine');
+  });
+
   it('renders one anchor-able row per architecture', () => {
     const fixture = TestBed.createComponent(CpuArchitecturesComponent);
     fixture.detectChanges();
