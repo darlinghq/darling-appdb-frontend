@@ -10,7 +10,10 @@
     <ul class="archs">
       @for (a of architectures; track a.arch) {
         <li [id]="a.arch">
-          <code class="arch">{{ a.arch }}</code>
+          <div class="arch-label">
+            <code class="arch">{{ a.arch }}</code>
+            <img class="arch-icon" [src]="a.icon" alt="" width="64" height="64" />
+          </div>
           <div class="arch-text">
             <strong>{{ a.name }}</strong>
             <p>{{ a.history }}</p>

@@ -33,4 +33,12 @@ describe('CpuArchitecturesComponent', () => {
       expect(el.querySelector('[id="' + a + '"]')).toBeTruthy();
     }
   });
+
+  it('shows a distinct icon for each architecture', () => {
+    const fixture = TestBed.createComponent(CpuArchitecturesComponent);
+    fixture.detectChanges();
+    const icons = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.archs li img'), i => i.getAttribute('src'));
+    expect(icons).toEqual(CPU_ARCHITECTURE_INFO.map(a => a.icon));
+    expect(new Set(icons).size).toBe(CPU_ARCHITECTURES.length);
+  });
 });

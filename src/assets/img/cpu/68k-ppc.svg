@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Compact Macintosh</title>
+  <defs><linearGradient id="be" x2="0" y2="1"><stop offset="0" stop-color="#efe6cf"/><stop offset="1" stop-color="#d3c6a6"/></linearGradient><linearGradient id="ft" x2="0" y2="1"><stop offset="0" stop-color="#cdbf9d"/><stop offset="1" stop-color="#b3a582"/></linearGradient></defs>
+  <ellipse cx="32" cy="60" rx="20" ry="2" fill="#000" opacity=".16"/>
+
+  <path d="M14.500 53h35v5.500a1 1 0 0 1-1 1h-33a1 1 0 0 1-1-1z" fill="url(#ft)" stroke="#83775a" stroke-width=".9"/>
+  <rect x="11.500" y="4" width="41" height="50" rx="3" fill="url(#be)" stroke="#83775a" stroke-width=".9"/>
+  <rect x="15.500" y="8" width="33" height="27" rx="3" fill="#c3b695"/>
+  <rect x="17.500" y="10" width="29" height="23" rx="2.600" fill="#23231f"/>
+  <rect x="19" y="11.500" width="26" height="20" rx="1.600" fill="#b9bdb8"/>
+  <path d="M19 14.500v-1.400a1.600 1.600 0 0 1 1.600-1.600h22.800a1.600 1.600 0 0 1 1.600 1.600v1.400z" fill="#fff"/>
+  <path d="M19 14.600h26" stroke="#111" stroke-width=".6"/>
+  <rect x="22.500" y="17" width="19" height="12" fill="#fff" stroke="#111" stroke-width=".9"/>
+  <path d="M23.500 18.500h17M23.500 20h17" stroke="#111" stroke-width=".6"/>
+  <path d="M22.500 21.300h19" stroke="#111" stroke-width=".8"/>
+  <path d="M25.500 24h11M25.500 26.400h7.500" stroke="#111" stroke-width="1"/>
+  <rect x="31" y="42" width="17" height="1.900" rx=".6" fill="#3a3527"/>
+  <path d="M37 43.900h5v1.200h-5z" fill="#9b8e6d"/>
+  <path d="M15.500 49.500h33" stroke="#a89b79" stroke-width=".8"/>
+  <rect x="16" y="41.500" width="3.200" height="3.200" rx=".6" fill="#a89b79"/>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Bondi blue iMac G3</title>
+  <defs><linearGradient id="bo" x2="0" y2="1"><stop offset="0" stop-color="#5fd0d6"/><stop offset="0.5" stop-color="#0a95a6"/><stop offset="1" stop-color="#067184"/></linearGradient><linearGradient id="fr" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe6e8"/></linearGradient><linearGradient id="sc" x2="0" y2="1"><stop offset="0" stop-color="#4f7fd0"/><stop offset="1" stop-color="#86b2ee"/></linearGradient><clipPath id="c"><rect x="15" y="14" width="34" height="25.500" rx="3"/></clipPath></defs>
+  <ellipse cx="32" cy="59.5" rx="23" ry="2" fill="#000" opacity=".16"/>
+
+  <path d="M24 9c0-5 16-5 16 0" fill="none" stroke="#067184" stroke-width="2.600"/>
+  <path d="M32 6.500c13 0 20.500 1.500 22.500 6S60 33 60 43c0 11-7 15.500-28 15.500S4 54 4 43C4 33 7.500 17 9.500 12.500S19 6.500 32 6.500z" fill="url(#bo)" stroke="#055b6b" stroke-width=".9"/>
+  <path d="M8.500 25.500C7 33 6.300 39 6.600 44M55.500 25.500C57 33 57.700 39 57.400 44" fill="none" stroke="#b9f1f3" stroke-width="1.200" stroke-linecap="round" opacity=".8"/>
+  <path d="M15 9.800h34c2.300 0 3.500 1.200 3.700 3.200l1.100 27c.1 2.700-1 4-3.600 4.200-12 .8-24.400.8-36.400 0-2.600-.2-3.700-1.500-3.600-4.200l1.100-27c.2-2 1.400-3.200 3.700-3.200z" fill="url(#fr)"/>
+  <rect x="13.500" y="12.500" width="37" height="28.500" rx="4" fill="#2a3338"/>
+  <g clip-path="url(#c)">
+    <rect x="15" y="14" width="34" height="25.500" fill="url(#sc)"/>
+    <rect x="15" y="14" width="34" height="2.600" fill="#eee"/>
+    <rect x="19" y="20" width="20" height="14" fill="#fff" stroke="#333" stroke-width=".6"/>
+    <rect x="19" y="20" width="20" height="3" fill="#c9c9d6" stroke="#333" stroke-width=".6"/>
+    <path d="M15 14h15L19 39.500h-4z" fill="#fff" opacity=".13"/>
+  </g>
+  <rect x="22" y="48.500" width="20" height="2.200" rx="1.100" fill="#034552"/>
+  <g fill="#034552"><circle cx="13" cy="49" r="2.800"/><circle cx="51" cy="49" r="2.800"/></g>
+  <g fill="#8fe3e6"><circle cx="13" cy="49" r="1.100"/><circle cx="51" cy="49" r="1.100"/></g>
+  <circle cx="32" cy="54" r="1.300" fill="#c8f7d0"/>
+</svg>

@@ -28,9 +28,21 @@ h2 {
   scroll-margin-top: 80px;
 }
 
-.arch {
+.arch-label {
+  display: flex;
   flex: none;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
   min-width: 96px;
+}
+
+.arch-icon {
+  width: 64px;
+  height: 64px;
+}
+
+.arch {
   font-size: 14px;
   font-weight: 600;
 }
