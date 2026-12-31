@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>White MacBook</title>
+  <defs><linearGradient id="wh" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3e5e8"/></linearGradient><linearGradient id="dk" x2="0" y2="1"><stop offset="0" stop-color="#fafbfc"/><stop offset="1" stop-color="#c9cdd2"/></linearGradient><linearGradient id="sc" x2="0" y2="1"><stop offset="0" stop-color="#0b3f9c"/><stop offset="0.5" stop-color="#2f86dd"/><stop offset="1" stop-color="#a9dcfa"/></linearGradient><clipPath id="c"><rect x="13" y="14" width="38" height="25"/></clipPath></defs>
+  <ellipse cx="32" cy="54" rx="29" ry="2" fill="#000" opacity=".16"/>
+
+  <rect x="8" y="9" width="48" height="36" rx="4" fill="url(#wh)" stroke="#9aa0a7" stroke-width=".9"/>
+  <g clip-path="url(#c)">
+    <rect x="13" y="14" width="38" height="25" fill="url(#sc)"/>
+    <path d="M13 33c11-14 24-3 38-17v7C38 35 25 25 13 39z" fill="#fff" opacity=".4"/>
+    <path d="M13 26c12-9 22 2 38-12v3C36 29 25 20 13 30z" fill="#fff" opacity=".3"/>
+    <rect x="13" y="14" width="38" height="1.800" fill="#fff" opacity=".85"/>
+  </g>
+  <rect x="13" y="14" width="38" height="25" fill="none" stroke="#7d848c" stroke-width=".6"/>
+  <circle cx="32" cy="11.600" r=".7" fill="#7d848c"/>
+  <path d="M3 45h58v3.500a4.500 4.500 0 0 1-4.500 4.500h-49A4.500 4.500 0 0 1 3 48.500z" fill="url(#dk)" stroke="#9aa0a7" stroke-width=".9"/>
+  <path d="M26 45.400h12c0 1.600-.8 2.200-2 2.200h-8c-1.200 0-2-.6-2-2.200z" fill="#aeb4ba"/>
+</svg>

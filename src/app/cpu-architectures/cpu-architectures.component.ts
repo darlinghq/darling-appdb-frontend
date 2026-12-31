@@ -3,6 +3,8 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
 export interface CpuArchitectureInfo {
   /** Value stored in the database (see CPU_ARCHITECTURES); also the page anchor. */
   arch: string;
+  /** Icon of a computer from the era of the architecture. */
+  icon: string;
   /** Full name of the architecture. */
   name: string;
   /** Other names the architecture goes by (Mach-O / `lipo` / `file` output). */
@@ -20,6 +22,7 @@ export interface CpuArchitectureInfo {
 export const CPU_ARCHITECTURE_INFO: CpuArchitectureInfo[] = [
   {
     arch: 'x86-64',
+    icon: 'assets/img/cpu/x86-64.svg',
     name: '64-bit Intel',
     aliases: ['x86_64', 'x86_64h', 'amd64'],
     history: 'Used by Intel Macs from 2006 until the switch to Apple silicon. Since macOS 10.15 Catalina, this (or arm64) is the only architecture Intel Macs can run.',
@@ -27,6 +30,7 @@ export const CPU_ARCHITECTURE_INFO: CpuArchitectureInfo[] = [
   },
   {
     arch: 'i386',
+    icon: 'assets/img/cpu/i386.svg',
     name: '32-bit Intel',
     aliases: ['i386', 'x86', 'IA-32'],
     history: 'Used by the first Intel Macs (2006) and by many apps up to macOS 10.14 Mojave, the last release that runs 32-bit apps.',
@@ -34,6 +38,7 @@ export const CPU_ARCHITECTURE_INFO: CpuArchitectureInfo[] = [
   },
   {
     arch: 'arm64',
+    icon: 'assets/img/cpu/arm64.svg',
     name: 'Apple silicon (64-bit ARM)',
     aliases: ['arm64', 'arm64e', 'AArch64'],
     history: 'Used by Apple silicon Macs (M1 and later) since 2020, starting with macOS 11 Big Sur.',
@@ -41,6 +46,7 @@ export const CPU_ARCHITECTURE_INFO: CpuArchitectureInfo[] = [
   },
   {
     arch: 'ppc',
+    icon: 'assets/img/cpu/ppc.svg',
     name: 'PowerPC',
     aliases: ['ppc', 'ppc7400', 'ppc64'],
     history: 'Used by Macs before the switch to Intel in 2006, up to Mac OS X 10.5 Leopard. Intel Macs ran PowerPC apps through Rosetta until Mac OS X 10.6 Snow Leopard.',
@@ -48,6 +54,7 @@ export const CPU_ARCHITECTURE_INFO: CpuArchitectureInfo[] = [
   },
   {
     arch: '68k/ppc',
+    icon: 'assets/img/cpu/68k-ppc.svg',
     name: 'Classic (System 1 – Mac OS 9)',
     aliases: ['68k', 'm68k', 'Motorola 68000', 'Classic', 'CFM', 'PEF'],
     history: 'Apps for the classic Mac OS, from System 1 (1984) to Mac OS 9 (1999–2001), built for Motorola 68k or PowerPC CPUs. Mac OS X ran them only inside the Classic environment, on PowerPC Macs up to Mac OS X 10.4 Tiger.',
@@ -55,6 +62,7 @@ export const CPU_ARCHITECTURE_INFO: CpuArchitectureInfo[] = [
   },
   {
     arch: '65c816',
+    icon: 'assets/img/cpu/65c816.svg',
     name: 'Apple IIgs (WDC 65C816)',
     aliases: ['65C816', '65816', 'W65C816S', 'Apple IIGS', 'GS/OS'],
     history: 'Used by the Apple IIgs (1986–1992), the 16-bit member of the Apple II family. It was never used in a Mac, but the IIgs Toolbox offers APIs close to those of the Macintosh Toolbox, such as QuickDraw II and the Window, Menu and Control Managers.',
