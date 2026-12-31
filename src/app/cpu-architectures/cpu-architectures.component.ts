@@ -25,7 +25,7 @@ export const CPU_ARCHITECTURE_INFO: CpuArchitectureInfo[] = [
     icon: 'assets/img/cpu/x86-64.svg',
     name: '64-bit Intel',
     aliases: ['x86_64', 'x86_64h', 'amd64'],
-    history: 'Used by Intel Macs from 2006 until the switch to Apple silicon. Since macOS 10.15 Catalina, this (or arm64) is the only architecture Intel Macs can run.',
+    history: 'Used by Intel Macs from 2006 until the switch to Apple silicon. Since macOS 10.15 Catalina, this is the only architecture Intel Macs can run.',
     darling: 'The native architecture of Darling on x86-64 hosts. On ARM hosts, Darling runs x86-64 code through PEX. Most reports are for x86-64 apps.'
   },
   {
