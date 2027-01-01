@@ -110,6 +110,31 @@ describe('SearchResultsComponent', () => {
     expect(navigate).toHaveBeenCalledWith([], expect.objectContaining({ queryParams: { page: 2 } }));
   });
 
+  it('restores the fixes filter from the URL, sends it and can clear it', async () => {
+    queryParamMap.next(convertToParamMap({ q: 'pear', fixes: 'since-report' }));
+    fixture.detectChanges();
+    const req = httpMock.expectOne(r => r.url === '/api/search');
+    expect(req.request.params.get('fixes')).toBe('since-report');
+    req.flush([]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const box = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>('.fixes-filter input')!;
+    expect(box.checked).toBe(true);
+    box.click();
+    expect(navigate).toHaveBeenCalledWith([], expect.objectContaining({ queryParams: { fixes: null, page: null } }));
+  });
+
+  it('reports a failed search instead of claiming nothing matches', () => {
+    fixture.detectChanges();
+    httpMock.expectOne(r => r.url === '/api/search').flush({ message: 'x' }, { status: 503, statusText: 'Unavailable' });
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('Could not load search results');
+    expect(el.textContent).not.toContain('No software matches');
+  });
+
   it('does not search without a query', () => {
     queryParamMap.next(convertToParamMap({}));
     fixture.detectChanges();

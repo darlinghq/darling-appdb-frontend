@@ -3,7 +3,10 @@
     <h1>Recent Submissions</h1>
     <p class="subtitle">The newest software entries and compatibility reports added to Darling AppDB.</p>
   </div>
-  <a mat-stroked-button routerLink="/wishlist">Wishlist</a>
+  <div class="header-links">
+    <a mat-stroked-button class="feed-link" href="/api/fixes.atom" type="application/atom+xml" title="Atom feed of landed fixes">Feed</a>
+    <a mat-stroked-button routerLink="/wishlist">Wishlist</a>
+  </div>
 </header>
 
 <div class="filters">
@@ -23,6 +26,8 @@
   </mat-form-field>
 
   <app-status-filter [value]="statusFilter()" (valueChange)="onStatusFilterChange($event)"></app-status-filter>
+
+  <mat-checkbox class="fixes-filter" [checked]="fixesFilter()" (change)="onFixesFilterChange($event.checked)">Fix landed since last report</mat-checkbox>
 </div>
 
 @if (loadError()) {

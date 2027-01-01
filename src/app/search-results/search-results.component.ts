@@ -11,7 +11,7 @@ const NO_RESULTS: SoftwarePage = { items: [], total: 0 };
 
 /**
  * Software matching ?q= across all categories. The status and architecture
- * filters and page are in the URL too (?status=&cpu=&page=), so the back
+ * filters and page are in the URL too (?status=&cpu=&fixes=&page=), so the back
  * button returns to them.
  */
 @Component({
@@ -25,11 +25,13 @@ export class SearchResultsComponent implements OnInit {
   readonly query = signal('');
   readonly results = signal<SoftwareOverview[] | null>(null);
   readonly total = signal(0);
+  readonly loadError = signal(false);
 
   readonly pageSize = PAGE_SIZE;
   readonly statusFilter = signal('');
   readonly cpuArchitectures = CPU_ARCHITECTURES;
   readonly cpuFilter = signal('');
+  readonly fixesFilter = signal(false);
   /** 1-based. */
   readonly page = signal(1);
 
@@ -44,12 +46,17 @@ export class SearchResultsComponent implements OnInit {
         this.query.set(params.get('q') ?? '');
         this.statusFilter.set(params.get('status') ?? '');
         this.cpuFilter.set(params.get('cpu') ?? '');
+        this.fixesFilter.set(params.get('fixes') === 'since-report');
         this.page.set(pageFromParam(params.get('page')));
+        this.loadError.set(false);
         if (!this.query()) {
           return of(NO_RESULTS);
         }
-        return this.categoryService.search({ q: this.query(), status: this.statusFilter(), cpu: this.cpuFilter(), page: this.page() })
-          .pipe(catchError(() => of(NO_RESULTS)));
+        return this.categoryService.search({ q: this.query(), status: this.statusFilter(), cpu: this.cpuFilter(), fixes: this.fixesFilter(), page: this.page() })
+          .pipe(catchError(() => {
+            this.loadError.set(true);
+            return of(NO_RESULTS);
+          }));
       }),
       takeUntilDestroyed(this.destroyRef)
     ).subscribe(result => {
@@ -60,6 +67,10 @@ export class SearchResultsComponent implements OnInit {
 
   onStatusFilterChange(status: string) {
     this.navigate({ status: status || null, page: null });
+  }
+
+  onFixesFilterChange(checked: boolean) {
+    this.navigate({ fixes: checked ? 'since-report' : null, page: null });
   }
 
   onCpuFilterChange(cpu: string) {

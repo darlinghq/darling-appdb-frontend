@@ -17,10 +17,14 @@
   </mat-form-field>
 
   <app-status-filter [value]="statusFilter()" (valueChange)="onStatusFilterChange($event)"></app-status-filter>
+
+  <mat-checkbox class="fixes-filter" [checked]="fixesFilter()" (change)="onFixesFilterChange($event.checked)">Fix landed since last report</mat-checkbox>
 </div>
 
 @if (notFound()) {
   <p>Category "{{ categoryId }}" was not found.</p>
+} @else if (loadError()) {
+  <p>Could not load this category right now.</p>
 } @else if (software() !== null) {
   @if (total() === 0) {
     <p>No software matches the current filters.</p>

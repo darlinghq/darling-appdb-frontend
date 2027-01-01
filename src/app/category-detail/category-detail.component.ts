@@ -1,6 +1,7 @@
 import { Component, OnInit, ChangeDetectionStrategy, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Params, Router } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
 import { PageEvent } from '@angular/material/paginator';
 import { of } from 'rxjs';
 import { catchError, switchMap } from 'rxjs/operators';
@@ -9,7 +10,7 @@ import { pageFromParam } from '../pagination';
 
 /**
  * One category's software. The search text, status and architecture filters
- * and page live in the URL (?q=&status=&cpu=&page=), so links, reloads and the
+ * and page live in the URL (?q=&status=&cpu=&fixes=&page=), so links, reloads and the
  * back button keep them.
  */
 @Component({
@@ -25,11 +26,13 @@ export class CategoryDetailComponent implements OnInit {
   readonly software = signal<SoftwareOverview[] | null>(null);
   readonly total = signal(0);
   readonly notFound = signal(false);
+  readonly loadError = signal(false);
 
   readonly pageSize = PAGE_SIZE;
   readonly statusFilter = signal('');
   readonly cpuArchitectures = CPU_ARCHITECTURES;
   readonly cpuFilter = signal('');
+  readonly fixesFilter = signal(false);
   readonly searchQuery = signal('');
   /** 1-based. */
   readonly page = signal(1);
@@ -58,14 +61,17 @@ export class CategoryDetailComponent implements OnInit {
         this.searchQuery.set(params.get('q') ?? '');
         this.statusFilter.set(params.get('status') ?? '');
         this.cpuFilter.set(params.get('cpu') ?? '');
+        this.fixesFilter.set(params.get('fixes') === 'since-report');
         this.page.set(pageFromParam(params.get('page')));
+        this.loadError.set(false);
         return this.categoryService.getCategoryContents(this.categoryId, {
           q: this.searchQuery(),
           status: this.statusFilter(),
           cpu: this.cpuFilter(),
+          fixes: this.fixesFilter(),
           page: this.page()
-        }).pipe(catchError(() => {
-          this.notFound.set(true);
+        }).pipe(catchError((err: HttpErrorResponse) => {
+          (err.status === 404 ? this.notFound : this.loadError).set(true);
           return of(null);
         }));
       }),
@@ -80,6 +86,10 @@ export class CategoryDetailComponent implements OnInit {
 
   onStatusFilterChange(status: string) {
     this.navigate({ status: status || null, page: null });
+  }
+
+  onFixesFilterChange(checked: boolean) {
+    this.navigate({ fixes: checked ? 'since-report' : null, page: null });
   }
 
   onCpuFilterChange(cpu: string) {
