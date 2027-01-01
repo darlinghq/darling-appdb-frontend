@@ -27,6 +27,8 @@ export class StarButtonComponent {
   readonly slug = input.required<string>();
   readonly votes = input.required<number>();
   readonly myVote = input<boolean>(false);
+  /** Entry name for the accessible label, where one page shows several stars. */
+  readonly name = input<string>();
   /** Emits the server's answer after a successful vote or unvote. */
   readonly changed = output<VoteResult>();
 

@@ -20,6 +20,10 @@
         </ul>
       }
 
+      @if (entry.softwareShortName) {
+        <p class="entry-added">This app is in AppDB now. Votes are kept and shown on its page.</p>
+      }
+
       <p class="entry-history">
         @if (entry.softwareShortName) {
           <a mat-stroked-button [routerLink]="['/software', entry.softwareShortName]">View in AppDB</a>

@@ -81,11 +81,13 @@ describe('WishlistDetailComponent', () => {
     expect(el.textContent).toContain('View in AppDB');
     expect(el.textContent).not.toContain('Submit to AppDB');
     expect(el.querySelector('app-status-badge')).not.toBeNull();
+    expect(el.textContent).toContain('This app is in AppDB now. Votes are kept and shown on its page.');
   });
 
   it('links Submit to AppDB with the name and product link otherwise', () => {
     const el = setup(vi.fn().mockReturnValue(of({ ...entry, links: { product: 'https://pear.example' } })));
     const submit = Array.from(el.querySelectorAll('a')).find(a => a.textContent?.includes('Submit to AppDB'))!;
+    expect(el.textContent).not.toContain('This app is in AppDB now');
     expect(submit.getAttribute('href')).toBe('/submit/software?name=PearCalc&productLink=https:%2F%2Fpear.example');
   });
 });
