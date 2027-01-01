@@ -58,7 +58,7 @@ export const CPU_ARCHITECTURE_INFO: CpuArchitectureInfo[] = [
     name: 'Classic (System 1 – Mac OS 9)',
     aliases: ['68k', 'm68k', 'Motorola 68000', 'Classic', 'CFM', 'PEF'],
     history: 'Apps for the classic Mac OS, from System 1 (1984) to Mac OS 9 (1999–2001), built for Motorola 68k or PowerPC CPUs. Mac OS X ran them only inside the Classic environment, on PowerPC Macs up to Mac OS X 10.4 Tiger.',
-    darling: 'Supported. Darling runs PowerPC classic apps through its bundled Dolphin JIT and 68k apps through its bundled Moira interpreter.'
+    darling: 'Supported. Darling runs PowerPC classic apps through its bundled Dolphin JIT and 68k apps through its own custom JIT or its bundled Moira interpreter.'
   },
   {
     arch: '65c816',
@@ -66,7 +66,7 @@ export const CPU_ARCHITECTURE_INFO: CpuArchitectureInfo[] = [
     name: 'Apple IIgs (WDC 65C816)',
     aliases: ['65C816', '65816', 'W65C816S', 'Apple IIGS', 'GS/OS'],
     history: 'Used by the Apple IIgs (1986–1992), the 16-bit member of the Apple II family. It was never used in a Mac, but the IIgs Toolbox offers APIs close to those of the Macintosh Toolbox, such as QuickDraw II and the Window, Menu and Control Managers.',
-    darling: 'Only well-behaved apps, which go through the IIgs system software and Toolbox, are expected to work, thanks to how close those APIs are to the Macintosh ones. Apps that take over the whole machine, as many games do, are not expected to work.'
+    darling: 'Darling runs 65C816 code through an interpreter. Only well-behaved apps, which go through the IIgs system software and Toolbox, are expected to work, thanks to how close those APIs are to the Macintosh ones. Apps that take over the whole machine, as many games do, are not expected to work.'
   },
 ];
 
