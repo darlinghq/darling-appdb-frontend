@@ -45,6 +45,16 @@ describe('SoftwareDetailComponent links', () => {
     expect(linkByText(el, 'Download')?.getAttribute('href')).toBe('https://dl.example.com/app.zip');
   });
 
+  it('passes the tested build, failure and retest fixes of the latest report to the byline', () => {
+    const el = load({ ...base, links: {}, lastVersion: { ...version, lastReport: {
+      status: 'bronze', description: '', darling: { ref: 'v1.2.3' }, failure: { signal: 'SIGABRT' },
+      retestFixes: [{ ref: 'darlinghq/darling#1', url: 'https://github.com/darlinghq/darling/pull/1' }]
+    } } });
+    expect(el.textContent).toContain('v1.2.3');
+    expect(el.textContent).toContain('Signal: SIGABRT');
+    expect(el.textContent).toContain('darlinghq/darling#1');
+  });
+
   it('does not repeat the product link in the extra links list', () => {
     const el = load({ ...base, links: { product: 'https://product.example.com', source: 'https://src.example.com' }, lastVersion: version });
     expect(el.querySelectorAll('.software-links li').length).toBe(1);

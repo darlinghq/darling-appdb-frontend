@@ -55,6 +55,23 @@ describe('VersionDetailComponent', () => {
     expect(panels[1].textContent).toContain('Bob');
   });
 
+  it('passes the tested build, failure and retest fixes to the byline', () => {
+    const el = load({
+      version: '2.0', download: '', issues: [],
+      reports: [report('a', 'bronze', {
+        darling: { ref: 'v1.2.3' }, failure: { signal: 'SIGABRT' },
+        retestFixes: [{ ref: 'darlinghq/darling#1', url: 'https://github.com/darlinghq/darling/pull/1' }]
+      })]
+    });
+    expect(el.textContent).toContain('v1.2.3');
+    expect(el.textContent).toContain('Signal: SIGABRT');
+    expect(el.textContent).toContain('darlinghq/darling#1');
+    const link = el.querySelector('.retest a')!;
+    expect(link.closest('details.report-entry')).not.toBeNull();
+    expect(link.closest('summary')).toBeNull();
+    expect(el.querySelector('summary .detail')).toBeNull();
+  });
+
   it('shows Download only when the version has a download URL', () => {
     let el = load({ version: '2.0', download: 'https://dl.example.com/x.zip', issues: [], reports: [] });
     expect(Array.from(el.querySelectorAll('a')).some(a => a.getAttribute('href') === 'https://dl.example.com/x.zip')).toBe(true);
