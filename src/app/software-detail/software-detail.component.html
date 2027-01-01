@@ -78,6 +78,57 @@
         }
       </section>
 
+      @if (knownIssues(); as known) {
+        <section class="known-issues">
+          <h2>Known issues</h2>
+          @if (known.appIssue; as issue) {
+            <p>
+              @if (githubUrl(issue.url); as url) {
+                <a class="main-issue" [href]="url" target="_blank" rel="noopener noreferrer">Main issue #{{ issue.number }}</a>
+              } @else {
+                <span class="main-issue">Main issue #{{ issue.number }}</span>
+              }
+            </p>
+          }
+          @if (known.bugs.length) {
+            <ul class="known-bugs">
+              @for (bug of known.bugs; track bug.url) {
+                <li>
+                  @if (githubUrl(bug.url); as url) {
+                    <a [href]="url" target="_blank" rel="noopener noreferrer">#{{ bug.number }} {{ bug.title }}</a>
+                  } @else {
+                    <span>#{{ bug.number }} {{ bug.title }}</span>
+                  }
+                  <span class="issue-note">{{ bugState(bug) }}</span>
+                </li>
+              }
+            </ul>
+          }
+          @if (known.fixes.length) {
+            <h3>Landed fixes</h3>
+            <ul class="known-fixes">
+              @for (fix of known.fixes; track fix.ref) {
+                <li>
+                  @if (githubUrl(fix.url); as url) {
+                    <a [href]="url" target="_blank" rel="noopener noreferrer">{{ fix.title }}</a>
+                  } @else {
+                    <span>{{ fix.title }}</span>
+                  }
+                  @if (fix.landedAt; as at) {
+                    <time class="issue-note" [attr.datetime]="at">{{ at | date: 'mediumDate' }}</time>
+                  }
+                  @if (fix.released) {
+                    <span class="issue-note">in a release</span>
+                  }
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      } @else if (knownIssuesFailed()) {
+        <p class="empty">Could not load known issues</p>
+      }
+
       @if (showHistory(software)) {
         <section class="version-history">
           <h2>Version history</h2>
