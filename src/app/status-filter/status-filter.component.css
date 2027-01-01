@@ -14,7 +14,8 @@
   min-height: calc(56px + var(--legend-line) / 2);
   /* Bottom: the 22px subscript (hint/error) space of a mat-form-field. */
   margin: calc(var(--legend-line) / -2) 0 22px;
-  padding: 2px 4px 6px 12px;
+  /* The legend occupies the first 8px inside the outline, including the border. */
+  padding: 6px 4px calc(6px + var(--legend-line) / 2 - 1px) 12px;
   border: 1px solid var(--mat-sys-outline);
   border-radius: var(--mat-sys-corner-extra-small, 4px);
   min-width: 0;
@@ -46,6 +47,10 @@ legend {
 
 .toggle {
   border-radius: 12px;
+}
+
+.toggle app-status-badge {
+  display: flex;
 }
 
 /* Off statuses are faded and greyed; on ones keep their full color. Same size either way. */
